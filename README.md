@@ -143,20 +143,19 @@ flowchart LR
 ```text
 GestionHospitaliere/
 |-- README.md
+|-- Program.cs
 |-- docs/
-|   |-- cahier-des-charges
-|   |-- rapport-de-presentation
+|   |-- cahier-des-charges/
+|   |-- rapport-de-presentation/
 |   `-- diagrammes-uml/
 |       |-- png/
 |       `-- plantuml/
 `-- src/
-    `-- HopitalApp/
-        |-- Program.cs
-        |-- Models/
-        |-- Views/
-        |-- Controllers/
-        |-- Data/
-        `-- Exceptions/
+    |-- Models/
+    |-- Views/
+    |-- Controllers/
+    |-- Data/
+    `-- Exceptions/
 ```
 
 - `Models/` : Patient, Medecin, RendezVous, Consultation, Ordonnance, LigneOrdonnance, Medicament, MouvementStock, Utilisateur, la classe abstraite `Entite` et les énumérations.
