@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GestionHospitalier")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+92758329e97a82027c3e11dce2339c7221ad11f3")]
 [assembly: System.Reflection.AssemblyProductAttribute("GestionHospitalier")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GestionHospitalier")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,0 +1,62 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 110
+skinparam ParticipantPadding 4
+skinparam BoxPadding 6
+hide footbox
+skinparam sequenceArrowThickness 1
+skinparam sequence {
+  LifeLineBorderColor #888888
+  ArrowColor #222222
+  NoteBackgroundColor #FFF9DB
+  NoteBorderColor #999999
+  ParticipantBorderColor #1F3A5F
+  ActorBorderColor #1F3A5F
+  ActorBackgroundColor #FFFFFF
+  GroupBorderColor #555555
+  GroupBackgroundColor #F7F7F7
+  ReferenceBorderColor #1F3A5F
+  ReferenceBackgroundColor #FFFFFF
+  BoxBorderColor #1F3A5F
+}
+title sd Démarrer une consultation
+autonumber
+actor "Médecin" as A
+participant ":ConsultationVue" as V #DCE8F5
+participant ":ConsultationControleur" as C #DDF0DD
+participant ":Dépôts" as D #EEEEEE
+participant ":Consultation" as Co #FBE5CC
+
+A -> V : choisir « Consulter mes rendez-vous »
+V -> C : listerMesRendezVous()
+C -> D : rechercherPlanifiesDuJour(medecinId)
+D --> C : rendez-vous du jour
+C --> V : rendez-vous du jour
+V --> A : afficher mes rendez-vous
+A -> V : sélectionner un rendez-vous et « Démarrer la consultation »
+V -> C : demarrerConsultation(rendezVousId)
+C -> D : lire le rendez-vous et la consultation associée
+D --> C : rendez-vous, consultation éventuelle
+alt médecin différent de celui du rendez-vous (RG-CON-01)
+  C -[#C00000]-> V : «exception» AccesRefuseException
+  V --> A : afficher « Accès refusé »
+else rendez-vous non planifié ou pas du jour (RG-CON-02)
+  C -[#C00000]-> V : «exception» OperationInterditeException
+  V --> A : afficher le message d'erreur
+else consultation déjà existante (RG-CON-03)
+  C -[#C00000]-> V : «exception» DoublonException
+  V --> A : afficher le message d'erreur
+else conditions réunies
+  C -> Co : «create» Consultation(rendezVousId, statut = EnCours)
+  C -> D : ajouterConsultation(consultation)
+  ref over D : Sauvegarder les données
+  C -> D : rechercherHistorique(patientId)
+  D --> C : consultations et ordonnances précédentes
+  C --> V : consultation démarrée et dossier médical
+  V --> A : afficher le dossier médical du patient
+end
+@enduml

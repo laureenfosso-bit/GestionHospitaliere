@@ -1,0 +1,104 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+  ArrowColor #333333
+}
+skinparam ranksep 45
+skinparam nodesep 35
+hide empty members
+title Diagramme de classes (1/2) : utilisateurs, patients, rendez-vous et consultations
+
+abstract class Entite #DCE8F5 {
+  +Id : Guid
+  +DateCreation : DateTime
+  +DateModification : DateTime
+}
+class Utilisateur {
+  +NomUtilisateur : string
+  +MotDePasseHash : string
+  +Sel : string
+  +Role : Role
+  +Nom : string
+  +Prenom : string
+  +Email : string
+  +Telephone : string
+  +EstActif : bool
+  +DerniereConnexion : DateTime?
+  +NombreEchecsConnexion : int
+  +VerrouilleJusqua : DateTime?
+  --
+  +VerifierMotDePasse(motDePasse : string) : bool
+  +EstVerrouille() : bool
+  +EnregistrerEchec() : void
+  +ReinitialiserEchecs() : void
+}
+class Medecin {
+  +UtilisateurId : Guid
+  +Specialite : string
+  +Matricule : string
+  +HeureDebut : TimeSpan
+  +HeureFin : TimeSpan
+  +DureeCreneauMinutes : int
+}
+class Patient {
+  +NumeroDossier : string
+  +Nom : string
+  +Prenom : string
+  +DateNaissance : DateTime
+  +Sexe : Sexe
+  +Telephone : string
+  +Adresse : string
+  +GroupeSanguin : GroupeSanguin
+  +Allergies : List<string>
+  +PersonneAPrevenirNom : string
+  +PersonneAPrevenirTelephone : string
+  +EstArchive : bool
+  --
+  +CalculerAge() : int
+}
+class RendezVous {
+  +PatientId : Guid
+  +MedecinId : Guid
+  +DateHeureDebut : DateTime
+  +DureeMinutes : int
+  +Motif : string
+  +Statut : StatutRendezVous
+  +MotifAnnulation : string?
+  +CreeParId : Guid
+  --
+  +DateHeureFin() : DateTime
+  +SeChevaucheAvec(autre : RendezVous) : bool
+}
+class Consultation {
+  +RendezVousId : Guid
+  +DateHeure : DateTime
+  +Symptomes : string
+  +Diagnostic : string
+  +Notes : string
+  +Statut : StatutConsultation
+  +Poids : double?
+  +Temperature : double?
+  +Tension : string?
+}
+Entite <|-- Utilisateur
+Entite <|-- Medecin
+Entite <|-- Patient
+Entite <|-- RendezVous
+Entite <|-- Consultation
+Utilisateur "1" -- "0..1" Medecin : possède le profil >
+Patient "1" -- "0..*" RendezVous : prend >
+Medecin "1" -- "0..*" RendezVous : reçoit >
+Utilisateur "1" -- "0..*" RendezVous : crée >
+RendezVous "1" -- "0..1" Consultation : donne lieu à >
+note bottom of Patient
+  Dossier médical (association dérivée) :
+  le patient et l'ensemble de ses consultations
+  et ordonnances, obtenus via RendezVous.
+end note
+@enduml

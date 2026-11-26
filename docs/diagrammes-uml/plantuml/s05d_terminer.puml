@@ -1,0 +1,55 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 110
+skinparam ParticipantPadding 4
+skinparam BoxPadding 6
+hide footbox
+skinparam sequenceArrowThickness 1
+skinparam sequence {
+  LifeLineBorderColor #888888
+  ArrowColor #222222
+  NoteBackgroundColor #FFF9DB
+  NoteBorderColor #999999
+  ParticipantBorderColor #1F3A5F
+  ActorBorderColor #1F3A5F
+  ActorBackgroundColor #FFFFFF
+  GroupBorderColor #555555
+  GroupBackgroundColor #F7F7F7
+  ReferenceBorderColor #1F3A5F
+  ReferenceBackgroundColor #FFFFFF
+  BoxBorderColor #1F3A5F
+}
+title sd Terminer une consultation
+autonumber
+actor "Médecin" as A
+participant ":ConsultationVue" as V #DCE8F5
+participant ":ConsultationControleur" as C #DDF0DD
+participant ":Dépôts" as D #EEEEEE
+participant ":Consultation" as Co #FBE5CC
+
+A -> V : choisir « Terminer la consultation »
+V -> C : terminerConsultation(consultationId)
+C -> D : lire la consultation et son rendez-vous
+D --> C : consultation, rendez-vous
+alt consultation déjà terminée (RG-CON-06)
+  C -[#C00000]-> V : «exception» OperationInterditeException
+  V --> A : afficher le message d'erreur
+else consultation en cours
+  C -> Co : terminer()
+  alt diagnostic vide (RG-CON-04)
+    Co -[#C00000]-> C : «exception» ValidationException
+    C -[#C00000]-> V : «exception» ValidationException
+    V --> A : afficher « Diagnostic obligatoire »
+  else diagnostic renseigné
+    Co --> C : statut = Terminee
+    C -> D : marquerHonore(rendezVousId) (RG-CON-05)
+    ref over D : Sauvegarder plusieurs fichiers
+    C --> V : consultation terminée
+    V --> A : afficher la confirmation
+  end
+end
+@enduml

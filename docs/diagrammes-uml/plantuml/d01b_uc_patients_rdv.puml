@@ -1,0 +1,52 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+  ArrowColor #333333
+}
+skinparam actor {
+  BorderColor #1F3A5F
+  BackgroundColor #DCE8F5
+}
+left to right direction
+title Cas d'utilisation : patients et rendez-vous
+
+actor "Réceptionniste" as REC
+actor "Médecin" as MED
+rectangle "Patients" {
+  usecase "Enregistrer un patient" as UC10
+  usecase "Rechercher un patient" as UC11
+  usecase "Consulter la fiche d'un patient" as UC12
+  usecase "Modifier un patient" as UC13
+  usecase "Archiver ou supprimer un patient" as UC14
+}
+rectangle "Rendez-vous" {
+  usecase "Prendre un rendez-vous" as UC15
+  usecase "Vérifier la disponibilité d'un créneau" as UC16
+  usecase "Consulter le planning d'un médecin" as UC17
+  usecase "Reporter un rendez-vous" as UC18
+  usecase "Annuler un rendez-vous" as UC19
+  usecase "Marquer un rendez-vous comme honoré" as UC20
+  usecase "Consulter ses rendez-vous" as UC34
+}
+REC --> UC10
+REC --> UC11
+REC --> UC12
+REC --> UC13
+REC --> UC14
+REC --> UC15
+REC --> UC17
+REC --> UC18
+REC --> UC19
+REC --> UC20
+MED --> UC11
+MED --> UC34
+UC15 .> UC11 : <<include>>
+UC15 .> UC16 : <<include>>
+UC18 .> UC16 : <<include>>
+@enduml

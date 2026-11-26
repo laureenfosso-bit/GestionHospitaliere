@@ -1,0 +1,37 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+  ArrowColor #333333
+}
+skinparam actor {
+  BorderColor #1F3A5F
+  BackgroundColor #DCE8F5
+}
+left to right direction
+title Cas d'utilisation : consultation et dossier médical
+
+actor "Médecin" as MED
+rectangle "Consultation et dossier médical" {
+  usecase "Démarrer une consultation" as UC21
+  usecase "Saisir le diagnostic et les notes" as UC22
+  usecase "Rédiger une ordonnance" as UC24
+  usecase "Terminer une consultation" as UC23
+  usecase "Annuler une ordonnance" as UC26
+  usecase "Consulter le dossier médical" as UC25
+  usecase "Rechercher un patient" as UC11
+}
+MED --> UC21
+MED --> UC22
+MED --> UC24
+MED --> UC23
+MED --> UC26
+MED --> UC25
+UC24 .> UC22 : <<extend>>\n[un traitement est nécessaire]
+UC25 .> UC11 : <<include>>
+@enduml

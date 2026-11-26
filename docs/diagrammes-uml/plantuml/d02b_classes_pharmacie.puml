@@ -1,0 +1,76 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+  ArrowColor #333333
+}
+skinparam ranksep 45
+skinparam nodesep 35
+hide empty members
+title Diagramme de classes (2/2) : ordonnances et pharmacie
+
+abstract class Entite #DCE8F5 {
+  +Id : Guid
+  +DateCreation : DateTime
+  +DateModification : DateTime
+}
+class Utilisateur #F2F2F2
+class Consultation #F2F2F2
+class Ordonnance {
+  +ConsultationId : Guid
+  +DateEmission : DateTime
+  +Statut : StatutOrdonnance
+  +DelivreeParId : Guid?
+  +DateDelivrance : DateTime?
+}
+class LigneOrdonnance {
+  +OrdonnanceId : Guid
+  +MedicamentId : Guid
+  +Quantite : int
+  +Posologie : string
+  +DureeJours : int?
+}
+class Medicament {
+  +Code : string
+  +Nom : string
+  +Forme : string
+  +Dosage : string
+  +QuantiteStock : int
+  +SeuilAlerte : int
+  +DatePeremption : DateTime
+  +EstActif : bool
+  --
+  +EstPerime() : bool
+  +EstEnAlerteStock() : bool
+  +EstProchePeremption() : bool
+}
+class MouvementStock {
+  +MedicamentId : Guid
+  +UtilisateurId : Guid
+  +Type : TypeMouvement
+  +Quantite : int
+  +OrdonnanceId : Guid?
+  +Motif : string?
+  +DateMouvement : DateTime
+}
+Entite <|-- Ordonnance
+Entite <|-- LigneOrdonnance
+Entite <|-- Medicament
+Entite <|-- MouvementStock
+Consultation "1" -- "0..*" Ordonnance : produit >
+Ordonnance "1" *-- "1..*" LigneOrdonnance : contient
+LigneOrdonnance "0..*" -- "1" Medicament : concerne >
+Utilisateur "0..1" -- "0..*" Ordonnance : délivre >
+Medicament "1" -- "0..*" MouvementStock : subit >
+Utilisateur "1" -- "0..*" MouvementStock : effectue >
+Ordonnance "0..1" -- "0..*" MouvementStock : justifie >
+note right of Consultation
+  Classes en gris : définies dans
+  le premier diagramme de classes.
+end note
+@enduml

@@ -1,0 +1,87 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 110
+skinparam ParticipantPadding 4
+skinparam BoxPadding 6
+hide footbox
+skinparam sequenceArrowThickness 1
+skinparam sequence {
+  LifeLineBorderColor #888888
+  ArrowColor #222222
+  NoteBackgroundColor #FFF9DB
+  NoteBorderColor #999999
+  ParticipantBorderColor #1F3A5F
+  ActorBorderColor #1F3A5F
+  ActorBackgroundColor #FFFFFF
+  GroupBorderColor #555555
+  GroupBackgroundColor #F7F7F7
+  ReferenceBorderColor #1F3A5F
+  ReferenceBackgroundColor #FFFFFF
+  BoxBorderColor #1F3A5F
+}
+title sd Se connecter
+autonumber
+actor "Utilisateur" as A
+participant ":ConnexionVue" as V #DCE8F5
+participant ":AuthControleur" as C #DDF0DD
+participant ":DepotUtilisateurs" as D #EEEEEE
+participant ":Utilisateur" as U #FBE5CC
+
+A -> V : lancer l'application
+V --> A : afficher l'écran de connexion
+loop tant que non connecté et compte non bloqué
+  A -> V : saisir nomUtilisateur et motDePasse
+  V -> C : seConnecter(nomUtilisateur, motDePasse)
+  alt un champ est vide (RG-AUT-01)
+    C -[#C00000]-> V : «exception» ValidationException
+    V --> A : afficher « Champs obligatoires »
+  else champs renseignés
+    C -> D : rechercherParNomUtilisateur(nomUtilisateur)
+    D --> C : utilisateur ou aucun résultat
+    alt utilisateur introuvable (RG-AUT-02)
+      C -[#C00000]-> V : «exception» IdentifiantsInvalidesException
+      V --> A : afficher « Identifiants incorrects »
+    else utilisateur trouvé
+      C -> U : EstVerrouille()
+      U --> C : verrouillé ou non
+      break compte verrouillé (RG-AUT-13)
+        C -[#C00000]-> V : «exception» CompteVerrouilleException
+        V --> A : afficher « Compte verrouillé, réessayez plus tard »
+      end
+      break compte désactivé (RG-AUT-03)
+        C -[#C00000]-> V : «exception» CompteDesactiveException
+        V --> A : afficher « Compte désactivé »
+      end
+      C -> U : VerifierMotDePasse(motDePasse)
+      U --> C : correct ou incorrect
+      alt mot de passe incorrect
+        C -> U : EnregistrerEchec()
+        note right of U
+          Au 5e échec consécutif :
+          VerrouilleJusqua = maintenant + 1 heure
+        end note
+        C -> D : mettre à jour(utilisateur)
+        ref over D : Sauvegarder les données
+        alt 5e échec consécutif atteint
+          C -[#C00000]-> V : «exception» CompteVerrouilleException
+          V --> A : afficher « Compte verrouillé pour 1 heure »
+        else moins de 5 échecs
+          C -[#C00000]-> V : «exception» IdentifiantsInvalidesException
+          V --> A : afficher « Identifiants incorrects »
+        end
+      else mot de passe correct (RG-AUT-04)
+        C -> U : ReinitialiserEchecs()
+        C -> U : mettre à jour DerniereConnexion
+        C -> D : mettre à jour(utilisateur)
+        ref over D : Sauvegarder les données
+        C --> V : session ouverte (utilisateur)
+        V --> A : afficher le menu correspondant au rôle
+      end
+    end
+  end
+end
+@enduml

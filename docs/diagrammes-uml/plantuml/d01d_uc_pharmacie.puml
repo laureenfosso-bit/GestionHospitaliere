@@ -1,0 +1,37 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+  ArrowColor #333333
+}
+skinparam actor {
+  BorderColor #1F3A5F
+  BackgroundColor #DCE8F5
+}
+left to right direction
+title Cas d'utilisation : pharmacie
+
+actor "Pharmacien" as PHA
+rectangle "Pharmacie" {
+  usecase "Ajouter un médicament" as UC27
+  usecase "Mettre à jour le stock" as UC28
+  usecase "Consulter le stock et les alertes" as UC29
+  usecase "Désactiver un médicament" as UC33
+  usecase "Délivrer une ordonnance" as UC31
+  usecase "Consulter une ordonnance" as UC30
+  usecase "Vérifier la disponibilité du stock" as UC32
+}
+PHA --> UC27
+PHA --> UC28
+PHA --> UC29
+PHA --> UC33
+PHA --> UC31
+PHA --> UC30
+UC31 .> UC30 : <<include>>
+UC31 .> UC32 : <<include>>
+@enduml

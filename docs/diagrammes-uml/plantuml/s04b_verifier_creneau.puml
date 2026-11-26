@@ -1,0 +1,54 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 110
+skinparam ParticipantPadding 4
+skinparam BoxPadding 6
+hide footbox
+skinparam sequenceArrowThickness 1
+skinparam sequence {
+  LifeLineBorderColor #888888
+  ArrowColor #222222
+  NoteBackgroundColor #FFF9DB
+  NoteBorderColor #999999
+  ParticipantBorderColor #1F3A5F
+  ActorBorderColor #1F3A5F
+  ActorBackgroundColor #FFFFFF
+  GroupBorderColor #555555
+  GroupBackgroundColor #F7F7F7
+  ReferenceBorderColor #1F3A5F
+  ReferenceBackgroundColor #FFFFFF
+  BoxBorderColor #1F3A5F
+}
+title sd Vérifier la disponibilité d'un créneau
+autonumber
+participant ":Appelant" as X #DDF0DD
+participant ":RendezVousControleur" as C #DDF0DD
+participant ":DepotMedecins" as DM #EEEEEE
+participant ":DepotRendezVous" as DR #EEEEEE
+
+X -> C : verifierDisponibilite(medecinId, patientId,\ndateHeureDebut, dureeMinutes, rendezVousIgnoréId)
+C -> DM : lire(medecinId)
+DM --> C : médecin ou aucun résultat
+break médecin introuvable ou inactif (RG-RDV-02)
+  C -[#C00000]-> X : «exception» ElementIntrouvableException
+end
+break date et heure dans le passé (RG-RDV-03)
+  C -[#C00000]-> X : «exception» ValidationException
+end
+break rendez-vous en dehors de la plage de travail du médecin (RG-RDV-04)
+  C -[#C00000]-> X : «exception» CreneauIndisponibleException
+end
+C -> DR : rechercherPlanifies(medecinId, patientId)
+DR --> C : rendez-vous planifiés
+break chevauchement avec un rendez-vous du médecin (RG-RDV-05)
+  C -[#C00000]-> X : «exception» CreneauIndisponibleException
+end
+break chevauchement avec un rendez-vous du patient (RG-RDV-06)
+  C -[#C00000]-> X : «exception» CreneauIndisponibleException
+end
+C --> X : créneau disponible
+@enduml

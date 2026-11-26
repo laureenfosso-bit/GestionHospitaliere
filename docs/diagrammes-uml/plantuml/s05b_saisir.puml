@@ -1,0 +1,51 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 110
+skinparam ParticipantPadding 4
+skinparam BoxPadding 6
+hide footbox
+skinparam sequenceArrowThickness 1
+skinparam sequence {
+  LifeLineBorderColor #888888
+  ArrowColor #222222
+  NoteBackgroundColor #FFF9DB
+  NoteBorderColor #999999
+  ParticipantBorderColor #1F3A5F
+  ActorBorderColor #1F3A5F
+  ActorBackgroundColor #FFFFFF
+  GroupBorderColor #555555
+  GroupBackgroundColor #F7F7F7
+  ReferenceBorderColor #1F3A5F
+  ReferenceBackgroundColor #FFFFFF
+  BoxBorderColor #1F3A5F
+}
+title sd Saisir le diagnostic et les notes
+autonumber
+actor "Médecin" as A
+participant ":ConsultationVue" as V #DCE8F5
+participant ":ConsultationControleur" as C #DDF0DD
+participant ":DepotConsultations" as D #EEEEEE
+participant ":Consultation" as Co #FBE5CC
+
+A -> V : saisir symptômes, constantes, diagnostic et notes
+V -> C : enregistrerSaisie(consultationId, donnees)
+C -> D : lire(consultationId)
+D --> C : consultation ou aucun résultat
+alt consultation introuvable
+  C -[#C00000]-> V : «exception» ElementIntrouvableException
+  V --> A : afficher le message d'erreur
+else consultation terminée (RG-CON-06)
+  C -[#C00000]-> V : «exception» OperationInterditeException
+  V --> A : afficher « Consultation terminée, modification impossible »
+else consultation en cours
+  C -> Co : mettre à jour symptômes, diagnostic, notes et constantes
+  C -> D : mettre à jour(consultation)
+  ref over D : Sauvegarder les données
+  C --> V : saisie enregistrée
+  V --> A : afficher la confirmation
+end
+@enduml

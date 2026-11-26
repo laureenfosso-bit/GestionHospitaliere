@@ -1,0 +1,50 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 110
+skinparam ParticipantPadding 4
+skinparam BoxPadding 6
+hide footbox
+skinparam sequenceArrowThickness 1
+skinparam sequence {
+  LifeLineBorderColor #888888
+  ArrowColor #222222
+  NoteBackgroundColor #FFF9DB
+  NoteBorderColor #999999
+  ParticipantBorderColor #1F3A5F
+  ActorBorderColor #1F3A5F
+  ActorBackgroundColor #FFFFFF
+  GroupBorderColor #555555
+  GroupBackgroundColor #F7F7F7
+  ReferenceBorderColor #1F3A5F
+  ReferenceBackgroundColor #FFFFFF
+  BoxBorderColor #1F3A5F
+}
+title sd Vérifier la disponibilité du stock
+autonumber
+participant ":Appelant" as X #DDF0DD
+participant ":PharmacieControleur" as C #DDF0DD
+participant ":DepotMedicaments" as D #EEEEEE
+participant ":Medicament" as M #FBE5CC
+
+X -> C : verifierStock(ordonnance)
+loop pour chaque ligne de l'ordonnance
+  C -> D : lire(medicamentId)
+  D --> C : médicament ou aucun résultat
+  break médicament introuvable
+    C -[#C00000]-> X : «exception» ElementIntrouvableException
+  end
+  C -> M : EstPerime()
+  M --> C : oui ou non
+  break médicament périmé (RG-PHA-09)
+    C -[#C00000]-> X : «exception» MedicamentPerimeException
+  end
+  break QuantiteStock inférieure à la quantité demandée (RG-PHA-08)
+    C -[#C00000]-> X : «exception» StockInsuffisantException
+  end
+end
+C --> X : stock suffisant pour toutes les lignes
+@enduml
