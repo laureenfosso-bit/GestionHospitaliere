@@ -330,14 +330,14 @@ Aperçu du parcours d'un patient :
 **Récupérer le projet**
 
 ```bash
-git clone <url-du-depot>
+git clone https://github.com/laureenfosso-bit/GestionHospitaliere.git
 cd GestionHospitaliere
 ```
 
 **Compiler et lancer**
 
 ```bash
-dotnet build src/HopitalApp
+dotnet build src
 dotnet run --project src/HopitalApp
 ```
 
