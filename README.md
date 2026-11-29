@@ -155,9 +155,11 @@ GestionHospitaliere/
     |-- Views/
     |-- Controllers/
     |-- Data/
+    |-- Api
     `-- Exceptions/
 ```
 
+- `Api/` : Contient les apis ASP.NET
 - `Models/` : Patient, Medecin, RendezVous, Consultation, Ordonnance, LigneOrdonnance, Medicament, MouvementStock, Utilisateur, la classe abstraite `Entite` et les énumérations.
 - `Views/` : tout ce qui touche l'écran et le clavier.
 - `Controllers/` : un contrôleur par module (authentification, patients, rendez-vous, consultations, pharmacie).
