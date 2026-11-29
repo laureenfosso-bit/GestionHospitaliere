@@ -1,0 +1,44 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 110
+skinparam ParticipantPadding 4
+skinparam BoxPadding 6
+hide footbox
+skinparam sequenceArrowThickness 1
+skinparam sequence {
+  LifeLineBorderColor #888888
+  ArrowColor #222222
+  NoteBackgroundColor #FFF9DB
+  NoteBorderColor #999999
+  ParticipantBorderColor #1F3A5F
+  ActorBorderColor #1F3A5F
+  ActorBackgroundColor #FFFFFF
+  GroupBorderColor #555555
+  GroupBackgroundColor #F7F7F7
+  ReferenceBorderColor #1F3A5F
+  ReferenceBackgroundColor #FFFFFF
+  BoxBorderColor #1F3A5F
+}
+title sd Sauvegarder plusieurs fichiers
+autonumber
+participant ":Contrôleur appelant" as C #DDF0DD
+participant ":DepotJson" as D #EEEEEE
+participant "Fichiers JSON réels" as F #FFFFFF
+
+C -> D : sauvegarderPlusieurs(collectionsModifiées)
+D -> D : conserver une copie de chaque fichier concerné (RG-TRA-08)
+loop pour chaque collection modifiée
+  ref over D, F : Sauvegarder les données
+  break une PersistanceException est levée par la référence
+    D -> F : restaurer les fichiers déjà écrits à partir des copies
+    D -[#C00000]-> C : «exception» PersistanceException
+    C -> C : rétablir l'état en mémoire (RG-TRA-02, RG-TRA-08)
+  end
+end
+D -> D : supprimer les copies de sécurité
+D --> C : sauvegarde terminée
+@enduml

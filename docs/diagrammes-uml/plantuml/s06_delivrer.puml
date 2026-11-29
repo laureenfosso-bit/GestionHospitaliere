@@ -1,0 +1,80 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 110
+skinparam ParticipantPadding 4
+skinparam BoxPadding 6
+hide footbox
+skinparam sequenceArrowThickness 1
+skinparam sequence {
+  LifeLineBorderColor #888888
+  ArrowColor #222222
+  NoteBackgroundColor #FFF9DB
+  NoteBorderColor #999999
+  ParticipantBorderColor #1F3A5F
+  ActorBorderColor #1F3A5F
+  ActorBackgroundColor #FFFFFF
+  GroupBorderColor #555555
+  GroupBackgroundColor #F7F7F7
+  ReferenceBorderColor #1F3A5F
+  ReferenceBackgroundColor #FFFFFF
+  BoxBorderColor #1F3A5F
+}
+title sd Délivrer une ordonnance
+autonumber
+actor "Pharmacien" as A
+participant ":PharmacieVue" as V #DCE8F5
+participant ":PharmacieControleur" as C #DDF0DD
+participant ":Dépôts" as D #EEEEEE
+participant ":Ordonnance" as O #FBE5CC
+participant ":Medicament" as M #FBE5CC
+participant ":MouvementStock" as MS #FBE5CC
+
+ref over A, V : Se connecter
+A -> V : choisir « Délivrer une ordonnance »
+V -> C : demarrerDelivrance()
+alt rôle différent de Pharmacien (RG-AUT-05)
+  C -[#C00000]-> V : «exception» AccesRefuseException
+  V --> A : afficher « Accès refusé »
+else rôle autorisé
+  A -> V : saisir la référence de l'ordonnance
+  V -> C : consulterOrdonnance(ordonnanceId)
+  C -> D : lireOrdonnance(ordonnanceId)
+  D --> C : ordonnance ou aucun résultat
+  alt ordonnance introuvable
+    C -[#C00000]-> V : «exception» ElementIntrouvableException
+    V --> A : afficher le message d'erreur
+  else ordonnance non émise (RG-PHA-07)
+    C -[#C00000]-> V : «exception» OrdonnanceDejaDelivreeException
+    V --> A : afficher « Ordonnance déjà délivrée ou annulée »
+  else ordonnance émise
+    C --> V : ordonnance et ses lignes
+    V --> A : afficher l'ordonnance
+    A -> V : confirmer la délivrance
+    V -> C : delivrer(ordonnanceId, pharmacienId)
+    ref over C, D : Vérifier la disponibilité du stock
+    alt exception levée par la référence
+      C -[#C00000]-> V : «exception» MedicamentPerime / StockInsuffisant /\nElementIntrouvableException
+      V --> A : afficher le message ; aucune modification (RG-PHA-08)
+    else stock suffisant pour toutes les lignes
+      loop pour chaque ligne de l'ordonnance
+        C -> M : décrémenter QuantiteStock
+        C -> MS : «create» MouvementStock(medicamentId, utilisateurId,\ntype = Sortie, quantite, ordonnanceId)
+        C -> D : ajouterMouvement(mouvement)
+        C -> M : EstEnAlerteStock()
+        M --> C : oui ou non
+      end
+      C -> O : marquerDelivree(pharmacienId, dateDelivrance)
+      ref over D : Sauvegarder plusieurs fichiers
+      C --> V : ordonnance délivrée
+      opt au moins un médicament en alerte de stock (RG-PHA-06)
+        V --> A : afficher l'alerte de stock faible
+      end
+      V --> A : afficher la confirmation de délivrance
+    end
+  end
+end
+@enduml

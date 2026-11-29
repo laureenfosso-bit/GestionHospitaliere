@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    Système de gestion hospitalière.
+    - Mode console (par défaut) : dotnet run
+    - Mode API ASP.NET Core     : dotnet run avec l'argument api (voir la documentation de l'API)
+    Program.cs est à la racine ; tout le code source se trouve dans src/
+    (le SDK compile automatiquement tous les fichiers .cs du dossier).
+    Le SDK « Web » est utilisé pour disposer d'ASP.NET Core ; l'application reste une application console.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>GestionHospitaliere</RootNamespace>
+    <AssemblyName>GestionHospitaliere</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+  </ItemGroup>
+
+</Project>

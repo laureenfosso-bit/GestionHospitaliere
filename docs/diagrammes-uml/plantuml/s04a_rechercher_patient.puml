@@ -1,0 +1,51 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 110
+skinparam ParticipantPadding 4
+skinparam BoxPadding 6
+hide footbox
+skinparam sequenceArrowThickness 1
+skinparam sequence {
+  LifeLineBorderColor #888888
+  ArrowColor #222222
+  NoteBackgroundColor #FFF9DB
+  NoteBorderColor #999999
+  ParticipantBorderColor #1F3A5F
+  ActorBorderColor #1F3A5F
+  ActorBackgroundColor #FFFFFF
+  GroupBorderColor #555555
+  GroupBackgroundColor #F7F7F7
+  ReferenceBorderColor #1F3A5F
+  ReferenceBackgroundColor #FFFFFF
+  BoxBorderColor #1F3A5F
+}
+title sd Rechercher un patient
+autonumber
+actor "Utilisateur" as A
+participant ":PatientVue" as V #DCE8F5
+participant ":PatientControleur" as C #DDF0DD
+participant ":DepotPatients" as D #EEEEEE
+
+A -> V : saisir un critère (nom, prénom, numéro de dossier ou téléphone)
+V -> C : rechercherPatient(critere)
+alt critère vide (RG-PAT-06)
+  C -[#C00000]-> V : «exception» ValidationException
+  V --> A : afficher « Saisissez un critère de recherche »
+else critère renseigné
+  C -> D : rechercher(critere)
+  D --> C : liste de patients
+  alt aucun résultat
+    C --> V : liste vide
+    V --> A : afficher « Aucun patient trouvé »
+  else au moins un patient trouvé
+    C --> V : liste de patients
+    V --> A : afficher la liste
+    A -> V : sélectionner un patient
+    V --> C : patientId sélectionné
+  end
+end
+@enduml

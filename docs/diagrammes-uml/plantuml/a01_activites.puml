@@ -1,0 +1,63 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+  DiamondBackgroundColor #FBE5CC
+  DiamondBorderColor #8A5A1F
+  ArrowColor #333333
+}
+skinparam swimlane {
+  BorderColor #7F7F7F
+}
+title Diagramme d'activités : parcours d'un patient
+
+|Réceptionniste|
+start
+:Accueillir le patient;
+:Rechercher le patient;
+if (Patient trouvé ?) then (non)
+  :Enregistrer le patient;
+else (oui)
+endif
+repeat
+  :Choisir le médecin, la date et l'heure;
+  :Vérifier la disponibilité du créneau;
+repeat while (Créneau indisponible ?) is (oui)
+->non;
+:Enregistrer le rendez-vous (statut Planifié);
+if (Le patient se présente ?) then (non)
+  :Reporter ou annuler le rendez-vous;
+  stop
+else (oui)
+endif
+|Médecin|
+:Démarrer la consultation;
+:Consulter le dossier médical du patient;
+:Saisir symptômes, constantes, diagnostic et notes;
+if (Traitement nécessaire ?) then (oui)
+  repeat
+    :Rédiger une ordonnance;
+  repeat while (Autre médicament à prescrire ?) is (oui)
+  ->non;
+else (non)
+endif
+:Terminer la consultation;
+:Rendez-vous marqué Honoré;
+if (Ordonnance émise ?) then (oui)
+  |Pharmacien|
+  :Consulter l'ordonnance;
+  if (Médicaments valides et stock suffisant ?) then (oui)
+    :Délivrer les médicaments;
+    :Enregistrer les sorties de stock;
+    :Marquer l'ordonnance comme Délivrée;
+  else (non)
+    :Refuser la délivrance\n(aucune modification);
+  endif
+else (non)
+endif
+stop
+@enduml

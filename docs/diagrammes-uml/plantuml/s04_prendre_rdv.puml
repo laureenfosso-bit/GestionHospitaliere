@@ -1,0 +1,68 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 110
+skinparam ParticipantPadding 4
+skinparam BoxPadding 6
+hide footbox
+skinparam sequenceArrowThickness 1
+skinparam sequence {
+  LifeLineBorderColor #888888
+  ArrowColor #222222
+  NoteBackgroundColor #FFF9DB
+  NoteBorderColor #999999
+  ParticipantBorderColor #1F3A5F
+  ActorBorderColor #1F3A5F
+  ActorBackgroundColor #FFFFFF
+  GroupBorderColor #555555
+  GroupBackgroundColor #F7F7F7
+  ReferenceBorderColor #1F3A5F
+  ReferenceBackgroundColor #FFFFFF
+  BoxBorderColor #1F3A5F
+}
+title sd Prendre un rendez-vous
+autonumber
+actor "Réceptionniste" as A
+participant ":RendezVousVue" as V #DCE8F5
+participant ":RendezVousControleur" as C #DDF0DD
+participant ":Dépôts" as D #EEEEEE
+participant ":RendezVous" as R #FBE5CC
+
+ref over A, V : Se connecter
+A -> V : choisir « Prendre un rendez-vous »
+V -> C : demarrerPriseRendezVous()
+alt rôle différent de Réceptionniste (RG-AUT-05)
+  C -[#C00000]-> V : «exception» AccesRefuseException
+  V --> A : afficher « Accès refusé »
+else rôle autorisé
+  ref over A, V, C : Rechercher un patient
+  V -> C : listerMedecinsActifs()
+  C -> D : listerMedecinsActifs()
+  D --> C : liste de médecins
+  C --> V : liste de médecins
+  V --> A : afficher les médecins
+  A -> V : choisir le médecin, la date, l'heure et saisir le motif
+  V -> C : creerRendezVous(patientId, medecinId, dateHeureDebut, motif)
+  C -> D : lirePatient(patientId)
+  D --> C : patient
+  alt patient introuvable ou archivé (RG-RDV-02)
+    C -[#C00000]-> V : «exception» ElementIntrouvableException
+    V --> A : afficher le message d'erreur
+  else patient valide
+    ref over C, D : Vérifier la disponibilité d'un créneau
+    alt exception levée par la référence
+      C -[#C00000]-> V : «exception» CreneauIndisponible / Validation /\nElementIntrouvableException
+      V --> A : afficher le message et proposer un autre créneau
+    else créneau disponible
+      C -> R : «create» RendezVous(patientId, medecinId, dateHeureDebut,\ndureeMinutes, motif, statut = Planifie, creeParId)
+      C -> D : ajouterRendezVous(rendezVous)
+      ref over D : Sauvegarder les données
+      C --> V : rendez-vous créé
+      V --> A : afficher la confirmation
+    end
+  end
+end
+@enduml

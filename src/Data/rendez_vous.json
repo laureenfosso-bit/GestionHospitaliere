@@ -1,0 +1,15 @@
+[
+  {
+    "id": "01907598-5233-4b0c-b92f-6967915b2fdd",
+    "dateCreation": "2026-11-29T12:51:00.9946331Z",
+    "dateModification": "2026-11-29T12:51:00.9946335Z",
+    "patientId": "d79361f6-916d-4b54-aaa4-36ab68141f5c",
+    "medecinId": "423d7d9b-a345-40ac-9b31-557cabe98aa6",
+    "dateHeureDebut": "2026-12-01T06:30:00Z",
+    "dureeMinutes": 600,
+    "motif": "consultation",
+    "statut": "Planifie",
+    "motifAnnulation": null,
+    "creeParId": "35597972-ee5c-4c08-ace9-147ad039c233"
+  }
+]

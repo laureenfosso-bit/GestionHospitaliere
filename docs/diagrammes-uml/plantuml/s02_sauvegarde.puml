@@ -1,0 +1,50 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 110
+skinparam ParticipantPadding 4
+skinparam BoxPadding 6
+hide footbox
+skinparam sequenceArrowThickness 1
+skinparam sequence {
+  LifeLineBorderColor #888888
+  ArrowColor #222222
+  NoteBackgroundColor #FFF9DB
+  NoteBorderColor #999999
+  ParticipantBorderColor #1F3A5F
+  ActorBorderColor #1F3A5F
+  ActorBackgroundColor #FFFFFF
+  GroupBorderColor #555555
+  GroupBackgroundColor #F7F7F7
+  ReferenceBorderColor #1F3A5F
+  ReferenceBackgroundColor #FFFFFF
+  BoxBorderColor #1F3A5F
+}
+title sd Sauvegarder les données
+autonumber
+participant ":Contrôleur appelant" as C #DDF0DD
+participant ":DepotJson" as D #EEEEEE
+participant "Fichier temporaire" as T #FFFFFF
+participant "Fichier JSON réel" as F #FFFFFF
+
+C -> D : sauvegarder(collection)
+D -> D : sérialiser la collection en JSON
+D -> T : écrire le contenu
+alt écriture du fichier temporaire réussie
+  D -> F : remplacer le fichier réel par le fichier temporaire
+  alt remplacement réussi
+    D --> C : sauvegarde terminée
+  else remplacement échoué
+    D -> T : supprimer le fichier temporaire
+    D -[#C00000]-> C : «exception» PersistanceException
+    C -> C : annuler la modification en mémoire (RG-TRA-02)
+  end
+else écriture échouée
+  D -> T : supprimer le fichier temporaire
+  D -[#C00000]-> C : «exception» PersistanceException
+  C -> C : annuler la modification en mémoire (RG-TRA-02)
+end
+@enduml

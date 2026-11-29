@@ -1,0 +1,53 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+  ArrowColor #333333
+}
+skinparam actor {
+  BorderColor #1F3A5F
+  BackgroundColor #DCE8F5
+}
+left to right direction
+title Cas d'utilisation : authentification et gestion des comptes
+
+actor "Utilisateur" as U
+actor "Administrateur" as ADM
+actor "Réceptionniste" as REC
+actor "Médecin" as MED
+actor "Pharmacien" as PHA
+ADM --|> U
+REC --|> U
+MED --|> U
+PHA --|> U
+rectangle "Authentification et gestion des comptes" {
+  usecase "Se connecter" as UC01
+  usecase "Se déconnecter" as UC02
+  usecase "Changer son mot de passe" as UC03
+  usecase "Verrouiller le compte" as UC04
+  usecase "Créer un compte utilisateur" as UC05
+  usecase "Renseigner le profil médecin" as UC09
+  usecase "Modifier un compte" as UC06
+  usecase "Désactiver un compte" as UC07
+  usecase "Attribuer un rôle" as UC08
+}
+U --> UC01
+U --> UC02
+U --> UC03
+ADM --> UC05
+ADM --> UC06
+ADM --> UC07
+ADM --> UC08
+UC04 .> UC01 : <<extend>>\n[5 échecs consécutifs]
+UC09 .> UC05 : <<extend>>\n[rôle = Médecin]
+note right of UC01
+  Tous les autres cas d'utilisation
+  exigent une session ouverte
+  (inclusion de « Se connecter »).
+end note
+@enduml

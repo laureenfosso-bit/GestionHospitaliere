@@ -1,0 +1,78 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 110
+skinparam ParticipantPadding 4
+skinparam BoxPadding 6
+hide footbox
+skinparam sequenceArrowThickness 1
+skinparam sequence {
+  LifeLineBorderColor #888888
+  ArrowColor #222222
+  NoteBackgroundColor #FFF9DB
+  NoteBorderColor #999999
+  ParticipantBorderColor #1F3A5F
+  ActorBorderColor #1F3A5F
+  ActorBackgroundColor #FFFFFF
+  GroupBorderColor #555555
+  GroupBackgroundColor #F7F7F7
+  ReferenceBorderColor #1F3A5F
+  ReferenceBackgroundColor #FFFFFF
+  BoxBorderColor #1F3A5F
+}
+title sd Rédiger une ordonnance
+autonumber
+actor "Médecin" as A
+participant ":OrdonnanceVue" as V #DCE8F5
+participant ":OrdonnanceControleur" as C #DDF0DD
+participant ":Dépôts" as D #EEEEEE
+participant ":Ordonnance" as O #FBE5CC
+
+note over C
+  Possible pendant la consultation, ou après sa fin
+  par le même médecin (ordonnance supplémentaire, RG-CON-08).
+end note
+A -> V : choisir « Rédiger une ordonnance »
+V -> C : demarrerOrdonnance(consultationId)
+C -> D : lireConsultation(consultationId)
+D --> C : consultation
+alt médecin différent de celui de la consultation
+  C -[#C00000]-> V : «exception» AccesRefuseException
+  V --> A : afficher « Accès refusé »
+else consultation du médecin
+  loop tant que le médecin ajoute des médicaments
+    A -> V : saisir médicament, quantité, posologie et durée
+    V -> C : ajouterLigne(medicamentId, quantite, posologie, dureeJours)
+    C -> D : lireMedicament(medicamentId)
+    D --> C : médicament ou aucun résultat
+    alt médicament introuvable ou inactif (RG-CON-08)
+      C -[#C00000]-> V : «exception» ElementIntrouvableException
+      V --> A : afficher le message d'erreur
+    else médicament déjà présent dans l'ordonnance (RG-CON-08)
+      C -[#C00000]-> V : «exception» ValidationException
+      V --> A : afficher le message d'erreur
+    else quantité non positive ou posologie vide (RG-CON-09)
+      C -[#C00000]-> V : «exception» ValidationException
+      V --> A : afficher le message d'erreur
+    else ligne valide
+      C -> C : ajouter la ligne à la liste temporaire
+      C --> V : ligne ajoutée
+    end
+  end
+  A -> V : valider l'ordonnance
+  V -> C : emettreOrdonnance(consultationId)
+  alt aucune ligne dans la liste (RG-CON-08)
+    C -[#C00000]-> V : «exception» ValidationException
+    V --> A : afficher « Ajoutez au moins un médicament »
+  else au moins une ligne
+    C -> O : «create» Ordonnance(consultationId, lignes, statut = Emise)
+    C -> D : ajouterOrdonnance(ordonnance)
+    ref over D : Sauvegarder les données
+    C --> V : ordonnance émise
+    V --> A : afficher l'ordonnance
+  end
+end
+@enduml
