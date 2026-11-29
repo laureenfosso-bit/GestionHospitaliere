@@ -5,10 +5,8 @@ using GestionHospitaliere.Views;
 
 namespace GestionHospitaliere.Controllers;
 
-/// <summary>
-/// Module 3 : gestion des rendez-vous.
-/// Règles appliquées : RG-RDV-01 à RG-RDV-11 (disponibilité, chevauchements, statuts, report, annulation).
-/// </summary>
+// Module 3 : gestion des rendez-vous.
+// Règles appliquées : RG-RDV-01 à RG-RDV-11 (disponibilité, chevauchements, statuts, report, annulation)
 public class RendezVousControleur : ControleurBase<RendezVousVue>
 {
     private readonly PatientControleur _patients;
@@ -16,11 +14,9 @@ public class RendezVousControleur : ControleurBase<RendezVousVue>
     public RendezVousControleur(BaseDeDonnees bd, Session session, RendezVousVue vue, PatientControleur patients)
         : base(bd, session, vue) => _patients = patients;
 
-    // ==================================================================
     //  Logique métier
-    // ==================================================================
 
-    /// <summary>Médecins dont le compte est actif, avec leur nom et leur spécialité.</summary>
+    // Médecins dont le compte est actif, avec leur nom et leur spécialité
     public List<MedecinAffichage> ListerMedecinsActifs()
     {
         Session.ExigerRole(Role.Receptionniste);
@@ -32,24 +28,26 @@ public class RendezVousControleur : ControleurBase<RendezVousVue>
             .ToList();
     }
 
-    /// <summary>
-    /// Diagramme « Vérifier la disponibilité d'un créneau » : enchaîne les contrôles RG-RDV-02 à RG-RDV-06
-    /// et lève l'exception correspondant à la première règle violée.
-    /// </summary>
-    /// <param name="rdvIgnoreId">Rendez-vous à exclure du contrôle de chevauchement (cas du report, RG-RDV-08).</param>
+    // Diagramme « Vérifier la disponibilité d'un créneau » : enchaîne les contrôles RG-RDV-02 à RG-RDV-06
+    // et lève l'exception correspondant à la première règle violée
+    // Rendez-vous à exclure du contrôle de chevauchement (cas du report, RG-RDV-08)
     public void VerifierDisponibilite(Guid medecinId, Guid patientId, DateTime debutUtc, int dureeMinutes, Guid? rdvIgnoreId)
     {
         // RG-RDV-02 : médecin existant et actif
+
         Medecin? medecin = Bd.Medecins.Trouver(medecinId);
         Utilisateur? compte = medecin == null ? null : Bd.Utilisateurs.Trouver(medecin.UtilisateurId);
         if (medecin == null || compte is not { EstActif: true })
             throw new ElementIntrouvableException("Médecin introuvable ou inactif.");
 
         // RG-RDV-03 : date et heure dans le futur
+        // impossible de programmer un rendez-vous a une date anterieure a celle actuelle
+
         if (debutUtc <= DateTime.UtcNow)
             throw new ValidationException("La date et l'heure du rendez-vous doivent être dans le futur.");
 
         // RG-RDV-04 : dans la plage de travail du médecin
+
         if (!medecin.EstDansPlage(debutUtc, dureeMinutes))
             throw new CreneauIndisponibleException(
                 $"Le médecin travaille de {medecin.HeureDebut:hh\\:mm} à {medecin.HeureFin:hh\\:mm} : le rendez-vous doit tenir dans cette plage, le même jour.");
@@ -59,20 +57,23 @@ public class RendezVousControleur : ControleurBase<RendezVousVue>
             .Where(r => r.Statut == StatutRendezVous.Planifie && r.Id != rdvIgnoreId).ToList();
 
         // RG-RDV-05 : pas de chevauchement pour le médecin
+
         if (planifies.Any(r => r.MedecinId == medecinId && r.SeChevaucheAvec(candidat)))
             throw new CreneauIndisponibleException("Ce créneau est déjà pris par un autre rendez-vous du médecin.");
 
         // RG-RDV-06 : pas de chevauchement pour le patient, même avec un autre médecin
+
         if (planifies.Any(r => r.PatientId == patientId && r.SeChevaucheAvec(candidat)))
             throw new CreneauIndisponibleException("Ce patient a déjà un rendez-vous qui chevauche ce créneau.");
     }
 
-    /// <summary>Prend un rendez-vous (diagramme « Prendre un rendez-vous »). L'heure saisie est une heure locale.</summary>
+    // Prend un rendez-vous (diagramme « Prendre un rendez-vous »). L'heure saisie est une heure locale
     public RendezVous Prendre(Guid patientId, Guid medecinId, DateTime debutLocal, string? motif)
     {
         Session.ExigerRole(Role.Receptionniste);                         // RG-RDV-01
 
         // RG-RDV-02 : patient existant et non archivé
+
         Patient? patient = Bd.Patients.Trouver(patientId);
         if (patient == null || patient.EstArchive)
             throw new ElementIntrouvableException("Patient introuvable ou archivé.");
@@ -94,10 +95,9 @@ public class RendezVousControleur : ControleurBase<RendezVousVue>
         return rendezVous;
     }
 
-    /// <summary>
-    /// Reporte un rendez-vous planifié (RG-RDV-08) : le même rendez-vous est déplacé, aucun nouveau n'est créé,
-    /// et les règles RG-RDV-03 à RG-RDV-06 s'appliquent en excluant le rendez-vous lui-même.
-    /// </summary>
+    // Reporte un rendez-vous planifié (RG-RDV-08) : le même rendez-vous est déplacé, aucun nouveau n'est créé,
+    // et les règles RG-RDV-03 à RG-RDV-06 s'appliquent en excluant le rendez-vous lui-même.
+
     public void Reporter(Guid rendezVousId, DateTime nouveauDebutLocal)
     {
         Session.ExigerRole(Role.Receptionniste);
@@ -110,7 +110,7 @@ public class RendezVousControleur : ControleurBase<RendezVousVue>
         Bd.Transaction(() => { rdv.DateHeureDebut = debutUtc; rdv.Toucher(); }, Bd.RendezVous);
     }
 
-    /// <summary>Annule un rendez-vous planifié ; le motif est obligatoire (RG-RDV-09).</summary>
+    // Annule un rendez-vous planifié ; le motif est obligatoire (RG-RDV-09)
     public void Annuler(Guid rendezVousId, string? motif)
     {
         Session.ExigerRole(Role.Receptionniste);
@@ -126,7 +126,7 @@ public class RendezVousControleur : ControleurBase<RendezVousVue>
         }, Bd.RendezVous);
     }
 
-    /// <summary>Marque un rendez-vous comme honoré, à partir du jour du rendez-vous (RG-RDV-10).</summary>
+    // Marque un rendez-vous comme honoré, à partir du jour du rendez-vous (RG-RDV-10)
     public void MarquerHonore(Guid rendezVousId)
     {
         Session.ExigerRole(Role.Receptionniste);
@@ -139,7 +139,7 @@ public class RendezVousControleur : ControleurBase<RendezVousVue>
         Bd.Transaction(() => { rdv.Statut = StatutRendezVous.Honore; rdv.Toucher(); }, Bd.RendezVous);
     }
 
-    /// <summary>Planning d'un médecin, vu par le réceptionniste (RG-RDV-11).</summary>
+    // Planning d'un médecin, vu par le réceptionniste (RG-RDV-11)
     public List<RendezVousAffichage> PlanningMedecin(Guid medecinId)
     {
         Session.ExigerRole(Role.Receptionniste);
@@ -149,7 +149,7 @@ public class RendezVousControleur : ControleurBase<RendezVousVue>
             .Select(r => Presentateur.Rendez(Bd, r)).ToList();
     }
 
-    /// <summary>Rendez-vous du médecin connecté, uniquement les siens (RG-RDV-11).</summary>
+    // Rendez-vous du médecin connecté, uniquement les siens (RG-RDV-11)
     public List<RendezVousAffichage> MesRendezVous()
     {
         Session.ExigerRole(Role.Medecin);
@@ -161,7 +161,7 @@ public class RendezVousControleur : ControleurBase<RendezVousVue>
             .Select(r => Presentateur.Rendez(Bd, r)).ToList();
     }
 
-    /// <summary>RG-RDV-07 : seul un rendez-vous planifié peut changer d'état ou être déplacé.</summary>
+    // seul un rendez-vous planifié peut changer d'état ou être déplacé
     private static void ExigerPlanifie(RendezVous rdv, string action)
     {
         if (rdv.Statut != StatutRendezVous.Planifie)
@@ -169,11 +169,9 @@ public class RendezVousControleur : ControleurBase<RendezVousVue>
                 $"Ce rendez-vous est {Libelles.Statut(rdv.Statut).ToLowerInvariant()} (état définitif) : il ne peut pas être {action}.");
     }
 
-    // ==================================================================
     //  Parcours interactifs
-    // ==================================================================
 
-    /// <summary>Choisit un médecin puis l'un de ses rendez-vous planifiés (pour reporter, annuler, honorer).</summary>
+    // Choisit un médecin puis l'un de ses rendez-vous planifiés (pour reporter, annuler, honorer)
     private RendezVousAffichage? ChoisirRendezVousPlanifie()
     {
         MedecinAffichage? medecin = Vue.ChoisirMedecin(ListerMedecinsActifs());
@@ -183,12 +181,12 @@ public class RendezVousControleur : ControleurBase<RendezVousVue>
         return Vue.ChoisirRendezVous(planifies);
     }
 
-    /// <summary>Menu du réceptionniste pour les rendez-vous.</summary>
+    // Menu du réceptionniste pour les rendez-vous
     public void Menu()
     {
         while (true)
         {
-            int choix = Vue.ChoisirMenu("GESTION DES RENDEZ-VOUS", new[]
+            int choix = Vue.ChoisirMenu("Gestion des rendez-vous", new[]
             {
                 "Prendre un rendez-vous", "Consulter le planning d'un médecin", "Reporter un rendez-vous",
                 "Annuler un rendez-vous", "Marquer un rendez-vous comme honoré"
@@ -227,10 +225,8 @@ public class RendezVousControleur : ControleurBase<RendezVousVue>
         }
     }
 
-    /// <summary>
-    /// Prise de rendez-vous : recherche du patient, choix du médecin, saisie du créneau. Si le créneau est
-    /// indisponible, on propose d'en choisir un autre (boucle du diagramme de séquence).
-    /// </summary>
+    // Prise de rendez-vous : recherche du patient, choix du médecin, saisie du créneau. Si le créneau est
+    // indisponible, on propose d'en choisir un autre (boucle du diagramme de séquence)
     private void PrendreInteractif()
     {
         Patient? patient = _patients.RechercherEtChoisir();
@@ -259,7 +255,7 @@ public class RendezVousControleur : ControleurBase<RendezVousVue>
         }
     }
 
-    /// <summary>Affichage des rendez-vous du médecin connecté.</summary>
+    // affichage des rendez-vous du médecin connecté
     public void AfficherMesRendezVous() => Executer(() =>
-        Vue.AfficherRendezVous("MES RENDEZ-VOUS", MesRendezVous()));
+        Vue.AfficherRendezVous("Mes rendez-vous : ", MesRendezVous()));
 }

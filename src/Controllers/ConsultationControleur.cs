@@ -5,10 +5,9 @@ using GestionHospitaliere.Views;
 
 namespace GestionHospitaliere.Controllers;
 
-/// <summary>
 /// Module 4 : consultations, ordonnances et dossier médical.
 /// Règles appliquées : RG-CON-01 à RG-CON-11 (démarrage, saisie, fin de consultation, ordonnances, confidentialité).
-/// </summary>
+
 public class ConsultationControleur : ControleurBase<ConsultationVue>
 {
     private readonly PatientControleur _patients;
@@ -16,11 +15,9 @@ public class ConsultationControleur : ControleurBase<ConsultationVue>
     public ConsultationControleur(BaseDeDonnees bd, Session session, ConsultationVue vue, PatientControleur patients)
         : base(bd, session, vue) => _patients = patients;
 
-    // ==================================================================
     //  Outils internes
-    // ==================================================================
 
-    /// <summary>Profil médecin de l'utilisateur connecté (rôle Médecin exigé, RG-AUT-05).</summary>
+    // Profil médecin de l'utilisateur connecté (rôle Médecin exigé, RG-AUT-05)
     private Medecin ProfilCourant()
     {
         Session.ExigerRole(Role.Medecin);
@@ -28,7 +25,8 @@ public class ConsultationControleur : ControleurBase<ConsultationVue>
                ?? throw new ElementIntrouvableException("Aucun profil médecin n'est associé à votre compte.");
     }
 
-    /// <summary>Retourne la consultation et son rendez-vous, après avoir vérifié qu'elle appartient au médecin connecté.</summary>
+    // Retourne la consultation et son rendez-vous, après avoir vérifié qu'elle appartient au médecin connecté
+
     private (Consultation Consultation, RendezVous Rdv) ObtenirConsultationDuMedecin(Guid consultationId)
     {
         Medecin medecin = ProfilCourant();
@@ -39,11 +37,9 @@ public class ConsultationControleur : ControleurBase<ConsultationVue>
         return (consultation, rdv);
     }
 
-    // ==================================================================
     //  Logique métier
-    // ==================================================================
 
-    /// <summary>Rendez-vous planifiés du jour pour le médecin connecté.</summary>
+    // Rendez-vous planifiés du jour pour le médecin connecté
     public List<RendezVousAffichage> RendezVousDuJour()
     {
         Medecin medecin = ProfilCourant();
@@ -55,7 +51,9 @@ public class ConsultationControleur : ControleurBase<ConsultationVue>
             .Select(r => Presentateur.Rendez(Bd, r)).ToList();
     }
 
-    /// <summary>Démarre une consultation à partir d'un rendez-vous (diagramme « Démarrer une consultation »).</summary>
+    // Démarre une consultation à partir d'un rendez-vous (diagramme « Démarrer une consultation »)
+    // possible que pour les rendez-vous du jour sinon la consultation est impossible
+
     public Consultation Demarrer(Guid rendezVousId)
     {
         Medecin medecin = ProfilCourant();
@@ -77,7 +75,8 @@ public class ConsultationControleur : ControleurBase<ConsultationVue>
         return consultation;
     }
 
-    /// <summary>Enregistre la saisie médicale (impossible une fois la consultation terminée, RG-CON-06).</summary>
+    // Enregistre la saisie médicale (impossible une fois la consultation terminée, RG-CON-06)
+
     public void Saisir(Guid consultationId, DonneesConsultation d)
     {
         var (consultation, _) = ObtenirConsultationDuMedecin(consultationId);
@@ -89,17 +88,18 @@ public class ConsultationControleur : ControleurBase<ConsultationVue>
             d.Poids, d.Temperature, Validateur.Facultatif(d.Tension)), Bd.Consultations);
     }
 
-    /// <summary>Médicaments actifs que le médecin peut prescrire (RG-CON-08, RG-CON-10 : le stock n'est pas contrôlé).</summary>
+    // Médicaments actifs que le médecin peut prescrire (RG-CON-08, RG-CON-10 : le stock n'est pas contrôlé)
+    // dans la vie reel apres prescription d'un medicament le patient peut prendre a l'hopital ou dans un autre etablissement medical
+
     public List<Medicament> MedicamentsPrescriptibles()
     {
         ProfilCourant();
         return Bd.Medicaments.Elements.Where(m => m.EstActif).OrderBy(m => m.Nom).ToList();
     }
 
-    /// <summary>
-    /// Valide une ligne d'ordonnance avant de l'ajouter à la liste temporaire (diagramme « Rédiger une ordonnance ») :
-    /// médicament actif, absent de la liste, quantité positive, posologie renseignée (RG-CON-08, RG-CON-09).
-    /// </summary>
+    // Valide une ligne d'ordonnance avant de l'ajouter à la liste temporaire (diagramme « Rédiger une ordonnance ») :
+    // médicament actif, absent de la liste, quantité positive, posologie renseignée (RG-CON-08, RG-CON-09).
+
     public LigneOrdonnance ValiderLigne(Guid medicamentId, int quantite, string? posologie, int? dureeJours,
                                         IReadOnlyCollection<LigneOrdonnance> lignesExistantes)
     {
@@ -119,10 +119,10 @@ public class ConsultationControleur : ControleurBase<ConsultationVue>
         };
     }
 
-    /// <summary>
-    /// Émet une ordonnance rattachée à une consultation. Possible pendant la consultation ou après sa fin,
-    /// par le même médecin (ordonnance supplémentaire, RG-CON-08) : la consultation n'est pas modifiée.
-    /// </summary>
+   
+    // Émet une ordonnance rattachée à une consultation. Possible pendant la consultation ou après sa fin,
+    // par le même médecin (ordonnance supplémentaire, RG-CON-08) : la consultation n'est pas modifiée
+
     public Ordonnance EmettreOrdonnance(Guid consultationId, IReadOnlyList<LigneOrdonnance> lignes)
     {
         var (consultation, _) = ObtenirConsultationDuMedecin(consultationId);
@@ -134,10 +134,9 @@ public class ConsultationControleur : ControleurBase<ConsultationVue>
         return ordonnance;
     }
 
-    /// <summary>
-    /// Termine la consultation : diagnostic obligatoire (RG-CON-04), le rendez-vous passe à Honoré (RG-CON-05).
-    /// Deux fichiers sont modifiés ensemble (consultations et rendez-vous), en tout ou rien (RG-TRA-08).
-    /// </summary>
+    // Termine la consultation : diagnostic obligatoire (RG-CON-04), le rendez-vous passe à Honoré (RG-CON-05).
+    // Deux fichiers sont modifiés ensemble (consultations et rendez-vous), en tout ou rien (RG-TRA-08)
+
     public void Terminer(Guid consultationId)
     {
         var (consultation, rdv) = ObtenirConsultationDuMedecin(consultationId);
@@ -149,7 +148,7 @@ public class ConsultationControleur : ControleurBase<ConsultationVue>
         }, Bd.Consultations, Bd.RendezVous);
     }
 
-    /// <summary>Annule une ordonnance émise, par son médecin, tant qu'elle n'est pas délivrée (RG-CON-11).</summary>
+    // Annule une ordonnance émise, par son médecin, tant qu'elle n'est pas délivrée (RG-CON-11)
     public void AnnulerOrdonnance(Guid ordonnanceId)
     {
         Ordonnance ordonnance = Bd.Ordonnances.Obtenir(ordonnanceId, "Ordonnance");
@@ -157,10 +156,9 @@ public class ConsultationControleur : ControleurBase<ConsultationVue>
         Bd.Transaction(ordonnance.Annuler, Bd.Ordonnances);
     }
 
-    /// <summary>
-    /// Dossier médical d'un patient : toutes ses consultations avec leurs ordonnances (RG-CON-07 : médecin uniquement,
-    /// le réceptionniste n'a pas accès aux diagnostics).
-    /// </summary>
+    // Dossier médical d'un patient : toutes ses consultations avec leurs ordonnances (RG-CON-07 : médecin uniquement,
+    // le réceptionniste n'a pas accès aux diagnostics)
+
     public List<EntreeDossier> DossierMedical(Guid patientId)
     {
         ProfilCourant();
@@ -178,7 +176,8 @@ public class ConsultationControleur : ControleurBase<ConsultationVue>
             .ToList();
     }
 
-    /// <summary>Consultations du médecin connecté, éventuellement seulement celles en cours.</summary>
+    // Consultations du médecin connecté, éventuellement seulement celles en cours
+
     public List<ConsultationAffichage> MesConsultations(bool seulementEnCours)
     {
         Medecin medecin = ProfilCourant();
@@ -191,7 +190,7 @@ public class ConsultationControleur : ControleurBase<ConsultationVue>
             .ToList();
     }
 
-    /// <summary>Ordonnances émises (non délivrées) rédigées par le médecin connecté.</summary>
+    // Ordonnances émises (non délivrées) rédigées par le médecin connecté
     public List<OrdonnanceAffichage> MesOrdonnancesEmises()
     {
         Medecin medecin = ProfilCourant();
@@ -203,15 +202,13 @@ public class ConsultationControleur : ControleurBase<ConsultationVue>
             .Select(o => Presentateur.Ordonnance(Bd, o)).ToList();
     }
 
-    // ==================================================================
     //  Parcours interactifs
-    // ==================================================================
 
     public void Menu()
     {
         while (true)
         {
-            int choix = Vue.ChoisirMenu("CONSULTATIONS", new[]
+            int choix = Vue.ChoisirMenu("Cnsultation ", new[]
             {
                 "Voir mes rendez-vous du jour", "Démarrer une consultation", "Saisir le diagnostic et les notes",
                 "Rédiger une ordonnance", "Terminer une consultation", "Annuler une ordonnance",
@@ -253,7 +250,7 @@ public class ConsultationControleur : ControleurBase<ConsultationVue>
         }
     }
 
-    /// <summary>Démarre une consultation puis affiche le dossier médical du patient pour éclairer le médecin.</summary>
+    // Démarre une consultation puis affiche le dossier médical du patient pour éclairer le médecin
     private void DemarrerInteractif()
     {
         RendezVousAffichage? choisi = Vue.ChoisirRendezVous(RendezVousDuJour());
@@ -265,10 +262,9 @@ public class ConsultationControleur : ControleurBase<ConsultationVue>
         Vue.AfficherDossier(patient, DossierMedical(patient.Id));
     }
 
-    /// <summary>
-    /// Rédaction d'ordonnance : boucle d'ajout de lignes (une erreur sur une ligne n'abandonne pas l'ordonnance),
-    /// puis émission. Les lignes sont conservées dans une liste temporaire jusqu'à la validation.
-    /// </summary>
+    // Rédaction d'ordonnance : boucle d'ajout de lignes (une erreur sur une ligne n'abandonne pas l'ordonnance),
+    // puis émission. Les lignes sont conservées dans une liste temporaire jusqu'à la validation
+
     private void RedigerOrdonnanceInteractif(Guid consultationId)
     {
         ObtenirConsultationDuMedecin(consultationId);                   // contrôle d'accès avant toute saisie

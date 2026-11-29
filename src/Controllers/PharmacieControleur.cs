@@ -5,23 +5,16 @@ using GestionHospitaliere.Views;
 
 namespace GestionHospitaliere.Controllers;
 
-/// <summary>
-/// Module 5 : gestion de la pharmacie.
-/// Règles appliquées : RG-PHA-01 à RG-PHA-11 (médicaments, mouvements de stock, alertes, délivrance en tout ou rien).
-/// </summary>
+/// Module 5 : gestion de la pharmacie
+/// Règles appliquées : RG-PHA-01 à RG-PHA-11 (médicaments, mouvements de stock, alertes, délivrance en tout ou rien)
 public class PharmacieControleur : ControleurBase<PharmacieVue>
 {
     public PharmacieControleur(BaseDeDonnees bd, Session session, PharmacieVue vue) : base(bd, session, vue) { }
 
-    // ==================================================================
-    //  Logique métier
-    // ==================================================================
-
     /// <summary>
     /// Seul point où le stock d'un médicament varie (RG-PHA-03) : crée un mouvement de stock tracé
     /// et met à jour la quantité. Le stock ne peut jamais devenir négatif (RG-PHA-05).
-    /// Doit être appelée à l'intérieur d'une transaction qui sauvegarde les médicaments ET les mouvements.
-    /// </summary>
+    /// Doit être appelée à l'intérieur d'une transaction qui sauvegarde les médicaments ET les mouvements
     private void AppliquerMouvement(Medicament medicament, TypeMouvement type, int quantite, Guid? ordonnanceId, string? motif)
     {
         int delta = type == TypeMouvement.Sortie ? -quantite : quantite;
@@ -44,10 +37,9 @@ public class PharmacieControleur : ControleurBase<PharmacieVue>
         return Bd.Medicaments.Elements.OrderBy(m => m.Nom).ToList();
     }
 
-    /// <summary>
     /// Ajoute un médicament (RG-PHA-02). Le médicament naît avec un stock nul : le stock initial
     /// est enregistré comme une première entrée (RG-PHA-03).
-    /// </summary>
+
     public Medicament AjouterMedicament(DonneesMedicament d, int stockInitial)
     {
         Session.ExigerRole(Role.Pharmacien);                                            // RG-PHA-01
@@ -77,7 +69,7 @@ public class PharmacieControleur : ControleurBase<PharmacieVue>
         return medicament;
     }
 
-    /// <summary>Enregistre une entrée de stock : quantité strictement positive (RG-PHA-04).</summary>
+    /// Enregiste une entrée de stock : quantité strictement positive (RG-PHA-04)
     public void EnregistrerEntree(Guid medicamentId, int quantite, string? motif)
     {
         Session.ExigerRole(Role.Pharmacien);
@@ -88,7 +80,7 @@ public class PharmacieControleur : ControleurBase<PharmacieVue>
                        Bd.Medicaments, Bd.MouvementsStock);
     }
 
-    /// <summary>Corrige le stock (quantité positive ou négative, non nulle) ; le motif est obligatoire (RG-PHA-04).</summary>
+    // Corrige le stock (quantité positive ou négative, non nulle) ; le motif est obligatoire (RG-PHA-04)
     public void Corriger(Guid medicamentId, int quantiteSignee, string? motif)
     {
         Session.ExigerRole(Role.Pharmacien);
@@ -100,7 +92,7 @@ public class PharmacieControleur : ControleurBase<PharmacieVue>
                        Bd.Medicaments, Bd.MouvementsStock);
     }
 
-    /// <summary>Désactive un médicament : il n'est jamais supprimé, son historique est conservé (RG-PHA-11).</summary>
+    // Désactive un médicament : il n'est jamais supprimé, son historique est conservé (RG-PHA-11)
     public void Desactiver(Guid medicamentId)
     {
         Session.ExigerRole(Role.Pharmacien);
@@ -111,7 +103,7 @@ public class PharmacieControleur : ControleurBase<PharmacieVue>
         Bd.Transaction(() => { medicament.EstActif = false; medicament.Toucher(); }, Bd.Medicaments);
     }
 
-    /// <summary>Alertes (RG-PHA-06) : stock faible, médicament périmé ou périmant dans 3 jours ou moins.</summary>
+    // Alertes (RG-PHA-06) : stock faible, médicament périmé ou périmant dans 3 jours ou moins
     public List<AlerteStock> Alertes()
     {
         Session.ExigerRole(Role.Pharmacien);
@@ -122,7 +114,7 @@ public class PharmacieControleur : ControleurBase<PharmacieVue>
             .OrderBy(a => a.Medicament.Nom).ToList();
     }
 
-    /// <summary>Ordonnances émises, en attente de délivrance. Le pharmacien n'accède qu'aux ordonnances (RG-CON-07).</summary>
+    /// Ordonnances émises, en attente de délivrance. Le pharmacien n'accède qu'aux ordonnances (RG-CON-07)
     public List<OrdonnanceAffichage> OrdonnancesEmises()
     {
         Session.ExigerRole(Role.Pharmacien);
@@ -138,10 +130,9 @@ public class PharmacieControleur : ControleurBase<PharmacieVue>
         return Presentateur.Ordonnance(Bd, Bd.Ordonnances.Obtenir(ordonnanceId, "Ordonnance"));
     }
 
-    /// <summary>
     /// Diagramme « Vérifier la disponibilité du stock » : pour chaque ligne, le médicament existe, n'est pas périmé
-    /// (RG-PHA-09) et son stock couvre la quantité demandée (RG-PHA-08). Aucune modification n'est faite ici.
-    /// </summary>
+    /// (RG-PHA-09) et son stock couvre la quantité demandée (RG-PHA-08). Aucune modification n'est faite ici
+    
     public void VerifierStock(Ordonnance ordonnance)
     {
         foreach (LigneOrdonnance ligne in ordonnance.Lignes)
@@ -156,12 +147,11 @@ public class PharmacieControleur : ControleurBase<PharmacieVue>
         }
     }
 
-    /// <summary>
     /// Délivre une ordonnance, en tout ou rien (diagramme « Délivrer une ordonnance », RG-PHA-07 à RG-PHA-10).
     /// Toutes les lignes sont d'abord vérifiées ; ensuite, une seule transaction crée un mouvement de sortie par ligne,
     /// décrémente les stocks et passe l'ordonnance à Délivrée. Trois fichiers sont sauvegardés ensemble (RG-TRA-08).
-    /// </summary>
-    /// <returns>Les alertes de stock déclenchées par cette délivrance (stock faible), à afficher au pharmacien.</returns>
+
+    /// Les alertes de stock déclenchées par cette délivrance (stock faible), à afficher au pharmacien
     public List<AlerteStock> Delivrer(Guid ordonnanceId)
     {
         Session.ExigerRole(Role.Pharmacien);
@@ -191,15 +181,13 @@ public class PharmacieControleur : ControleurBase<PharmacieVue>
             .Select(m => new AlerteStock(m, true, m.EstPerime(), m.EstProchePeremption())).ToList();
     }
 
-    // ==================================================================
     //  Parcours interactifs
-    // ==================================================================
 
     public void Menu()
     {
         while (true)
         {
-            int choix = Vue.ChoisirMenu("PHARMACIE", new[]
+            int choix = Vue.ChoisirMenu("Pharmacie", new[]
             {
                 "Consulter le stock", "Consulter les alertes", "Ajouter un médicament", "Enregistrer une entrée de stock",
                 "Corriger le stock", "Désactiver un médicament", "Consulter une ordonnance", "Délivrer une ordonnance"

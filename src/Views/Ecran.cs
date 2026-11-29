@@ -3,27 +3,21 @@ using System.Text;
 
 namespace GestionHospitaliere.Views;
 
-/// <summary>
-/// Levée quand la saisie est terminée (fin du flux d'entrée, par exemple Ctrl+D).
-/// Ce n'est pas une erreur métier : Program l'intercepte pour quitter proprement.
-/// </summary>
+// Levée quand la saisie est terminée (fin du flux d'entrée, par exemple Ctrl+D).
+// Ce n'est pas une erreur métier : Program l'intercepte pour quitter propremen
 public class FinDeSaisieException : Exception
 {
     public FinDeSaisieException() : base("Fin de la saisie.") { }
 }
 
-/// <summary>
-/// Boîte à outils de la console : affichage coloré, saisies sécurisées (entiers, dates, heures,
-/// mot de passe masqué), menus numérotés. Les vues s'appuient dessus et ne parlent jamais
-/// directement à Console. Elle ne contient aucune règle métier : elle ne fait que lire et afficher.
-/// </summary>
+// Boîte à outils de la console : affichage coloré, saisies sécurisées (entiers, dates, heures,
+// mot de passe masqué), menus numérotés. Les vues s'appuient dessus et ne parlent jamais
+// directement à Console. Elle ne contient aucune règle métier : elle ne fait que lire et afficher
 public static class Ecran
 {
     private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("fr-FR");
 
-    // ------------------------------------------------------------------
     //  Affichage
-    // ------------------------------------------------------------------
 
     public static void Titre(string texte)
     {
@@ -45,17 +39,15 @@ public static class Ecran
         Console.ResetColor();
     }
 
-    /// <summary>Formate une date UTC en date locale (jj/mm/aaaa).</summary>
+    // Formate une date UTC en date locale (jj/mm/aaaa)
     public static string Date(DateTime utc) => utc.ToLocalTime().ToString("dd/MM/yyyy", Culture);
 
-    /// <summary>Formate une date UTC en date et heure locales (jj/mm/aaaa hh:mm).</summary>
+    // Formate une date UTC en date et heure locales (jj/mm/aaaa hh:mm)
     public static string DateHeure(DateTime utc) => utc.ToLocalTime().ToString("dd/MM/yyyy HH:mm", Culture);
 
-    // ------------------------------------------------------------------
     //  Saisies
-    // ------------------------------------------------------------------
 
-    /// <summary>Lit une ligne ; lève FinDeSaisieException si le flux d'entrée est terminé.</summary>
+    // Lit une ligne ; lève FinDeSaisieException si le flux d'entrée est terminé
     public static string Lire()
     {
         string? ligne = Console.ReadLine();
@@ -63,14 +55,14 @@ public static class Ecran
         return ligne.Trim();
     }
 
-    /// <summary>Lit un texte, éventuellement vide (la validation est faite par le contrôleur).</summary>
+    // Lit un texte, éventuellement vide (la validation est faite par le contrôleur)
     public static string LireTexte(string libelle)
     {
         Console.Write($"{libelle} : ");
         return Lire();
     }
 
-    /// <summary>Lit un texte facultatif : retourne null si la saisie est vide.</summary>
+    // Lit un texte facultatif : retourne null si la saisie est vide
     public static string? LireTexteFacultatif(string libelle)
     {
         Console.Write($"{libelle} (facultatif) : ");
@@ -78,7 +70,7 @@ public static class Ecran
         return saisie.Length == 0 ? null : saisie;
     }
 
-    /// <summary>Lit un entier, en redemandant tant que la saisie n'est pas un nombre.</summary>
+    // Lit un entier, en redemandant tant que la saisie n'est pas un nombre
     public static int LireEntier(string libelle)
     {
         while (true)
@@ -89,7 +81,7 @@ public static class Ecran
         }
     }
 
-    /// <summary>Lit un entier facultatif (vide = null), en redemandant si la saisie n'est pas un nombre.</summary>
+    // Lit un entier facultatif (vide = null), en redemandant si la saisie n'est pas un nombre
     public static int? LireEntierFacultatif(string libelle)
     {
         while (true)
@@ -102,7 +94,7 @@ public static class Ecran
         }
     }
 
-    /// <summary>Lit un nombre décimal facultatif (virgule ou point acceptés).</summary>
+    // Lit un nombre décimal facultatif (virgule ou point acceptés)
     public static double? LireDecimalFacultatif(string libelle)
     {
         while (true)
@@ -115,7 +107,7 @@ public static class Ecran
         }
     }
 
-    /// <summary>Lit une date au format jj/mm/aaaa (date locale, heure non précisée).</summary>
+    // Lit une date au format jj/mm/aaaa (date locale, heure non précisée)
     public static DateTime LireDate(string libelle)
     {
         while (true)
@@ -126,7 +118,7 @@ public static class Ecran
         }
     }
 
-    /// <summary>Lit une date facultative au format jj/mm/aaaa (vide = null).</summary>
+    // Lit une date facultative au format jj/mm/aaaa (vide = null)
     public static DateTime? LireDateFacultative(string libelle)
     {
         while (true)
@@ -139,7 +131,7 @@ public static class Ecran
         }
     }
 
-    /// <summary>Lit une date et une heure au format jj/mm/aaaa hh:mm (heure locale).</summary>
+    // Lit une date et une heure au format jj/mm/aaaa hh:mm (heure locale)
     public static DateTime LireDateHeure(string libelle)
     {
         while (true)
@@ -150,7 +142,7 @@ public static class Ecran
         }
     }
 
-    /// <summary>Lit une heure au format hh:mm.</summary>
+    // Lit une heure au format hh:mm.
     public static TimeSpan LireHeure(string libelle)
     {
         while (true)
@@ -161,7 +153,7 @@ public static class Ecran
         }
     }
 
-    /// <summary>Lit un mot de passe en masquant les caractères tapés (lecture normale si l'entrée est redirigée).</summary>
+    // Lit un mot de passe en masquant les caractères tapés (lecture normale si l'entrée est redirigée)
     public static string LireMotDePasse(string libelle)
     {
         Console.Write($"{libelle} : ");
@@ -177,7 +169,7 @@ public static class Ecran
         }
     }
 
-    /// <summary>Pose une question fermée (o/n).</summary>
+    // Pose une question fermée (o/n)
     public static bool Confirmer(string question)
     {
         while (true)
@@ -190,13 +182,10 @@ public static class Ecran
         }
     }
 
-    // ------------------------------------------------------------------
     //  Menus et choix
-    // ------------------------------------------------------------------
 
-    /// <summary>
-    /// Affiche un menu numéroté et retourne le choix (de 1 à n), ou 0 pour le dernier choix « Retour ».
-    /// </summary>
+    // Affiche un menu numéroté et retourne le choix (de 1 à n), ou 0 pour le dernier choix « Retour »
+    
     public static int Menu(string titre, IList<string> options, string libelleRetour)
     {
         Titre(titre);
@@ -211,7 +200,7 @@ public static class Ecran
         }
     }
 
-    /// <summary>Affiche une liste numérotée et retourne l'élément choisi, ou null si l'utilisateur annule (0).</summary>
+    // Affiche une liste numérotée et retourne l'élément choisi, ou null si l'utilisateur annule (0)
     public static T? ChoisirDansListe<T>(string libelle, IList<T> elements, Func<T, string> formater) where T : class
     {
         if (elements.Count == 0)
@@ -233,7 +222,7 @@ public static class Ecran
         }
     }
 
-    /// <summary>Affiche les valeurs d'une énumération et retourne celle choisie, ou null si l'utilisateur renonce (0).</summary>
+    // Affiche les valeurs d'une énumération et retourne celle choisie, ou null si l'utilisateur renonce (0)
     public static T? ChoisirEnum<T>(string titre, string libelleRetour, Func<T, string>? formater = null) where T : struct, Enum
     {
         T[] valeurs = Enum.GetValues<T>();
@@ -242,7 +231,7 @@ public static class Ecran
         return choix == 0 ? null : valeurs[choix - 1];
     }
 
-    /// <summary>Marque une pause avant de revenir au menu.</summary>
+    // Marque une pause avant de revenir au menu
     public static void Pause()
     {
         Console.Write("\n(Entrée pour continuer) ");

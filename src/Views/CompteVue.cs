@@ -3,12 +3,12 @@ using GestionHospitaliere.Models;
 
 namespace GestionHospitaliere.Views;
 
-/// <summary>Écrans de gestion des comptes utilisateurs (réservés à l'administrateur).</summary>
+// Écrans de gestion des comptes utilisateurs (réservés à l'administrateur)
 public class CompteVue : VueBase
 {
     public DonneesCompte SaisirNouveauCompte()
     {
-        Ecran.Titre("CRÉER UN COMPTE UTILISATEUR");
+        Ecran.Titre("Creer un compte utilisateur");
         string nomUtilisateur = Ecran.LireTexte("Nom d'utilisateur");
         string motDePasse = Ecran.LireMotDePasse("Mot de passe (8 caractères minimum, lettres et chiffres)");
         string nom = Ecran.LireTexte("Nom");
@@ -19,7 +19,7 @@ public class CompteVue : VueBase
         Role? role = ChoisirRole();
         if (role == null) throw new OperationCanceledException();
 
-        // Un compte de rôle Médecin s'accompagne de son profil (RG-AUT-09).
+        // Un compte de rôle Médecin s'accompagne de son profil (RG-AUT-09)
         DonneesMedecin? profil = role == Role.Medecin ? SaisirProfilMedecin() : null;
         return new DonneesCompte(nomUtilisateur, motDePasse, role.Value, nom, prenom, email, telephone, profil);
     }
@@ -44,7 +44,7 @@ public class CompteVue : VueBase
 
     public void AfficherComptes(IList<Utilisateur> comptes)
     {
-        Ecran.Titre("COMPTES UTILISATEURS");
+        Ecran.Titre("Comptes utilisateurs");
         if (comptes.Count == 0) { Ecran.Info("Aucun compte."); return; }
         foreach (Utilisateur u in comptes) Ecran.Ligne("  " + Formater(u));
     }
@@ -55,10 +55,10 @@ public class CompteVue : VueBase
     private static string Formater(Utilisateur u) =>
         $"{u.NomUtilisateur} - {u.NomComplet()} - {u.Role} - {(u.EstActif ? "actif" : "désactivé")}";
 
-    /// <summary>Saisie de modification : un champ laissé vide conserve sa valeur actuelle.</summary>
+    // Saisie de modification : un champ laissé vide conserve sa valeur actuelle
     public (string Nom, string Prenom, string Email, string Telephone) SaisirModification(Utilisateur u)
     {
-        Ecran.Titre("MODIFIER UN COMPTE");
+        Ecran.Titre("Modifier un compte");
         Ecran.Info("Laissez un champ vide pour conserver sa valeur actuelle.");
         return (GarderSiVide("Nom", u.Nom), GarderSiVide("Prénom", u.Prenom),
                 GarderSiVide("Email", u.Email), GarderSiVide("Téléphone", u.Telephone));

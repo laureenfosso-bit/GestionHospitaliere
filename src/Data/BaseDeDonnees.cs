@@ -3,14 +3,13 @@ using GestionHospitaliere.Models;
 
 namespace GestionHospitaliere.Data;
 
-/// <summary>
-/// Point d'accès unique à toutes les données : regroupe les huit dépôts (un par fichier JSON),
-/// charge et vérifie les fichiers au démarrage, et garantit qu'une modification est soit
-/// entièrement enregistrée, soit entièrement annulée (méthode Transaction).
-/// </summary>
+// Point d'accès unique à toutes les données : regroupe les huit dépôts (un par fichier JSON),
+// charge et vérifie les fichiers au démarrage, et garantit qu'une modification est soit
+// entièrement enregistrée, soit entièrement annulée (méthode Transaction)
 public class BaseDeDonnees
 {
-    // Un dépôt par fichier JSON. Les lignes d'ordonnance sont imbriquées dans les ordonnances.
+    // Un dépôt par fichier JSON. Les lignes d'ordonnance sont imbriquées dans les ordonnances
+
     public DepotJson<Utilisateur> Utilisateurs { get; }
     public DepotJson<Medecin> Medecins { get; }
     public DepotJson<Patient> Patients { get; }
@@ -20,7 +19,7 @@ public class BaseDeDonnees
     public DepotJson<Ordonnance> Ordonnances { get; }
     public DepotJson<MouvementStock> MouvementsStock { get; }
 
-    /// <summary>Dossier qui contient les fichiers JSON.</summary>
+    //  Dossier qui contient les fichiers JSON. 
     public string Dossier { get; }
 
     public BaseDeDonnees(string dossier)
@@ -36,11 +35,8 @@ public class BaseDeDonnees
         MouvementsStock = new DepotJson<MouvementStock>(dossier, "mouvements_stock.json");
     }
 
-    /// <summary>
-    /// Localise le dossier src/Data du dépôt : d'abord depuis le dossier courant (lancement avec
-    /// « dotnet run » à la racine), puis en remontant depuis l'exécutable, sinon un dossier « Data »
-    /// à côté de l'exécutable.
-    /// </summary>
+    // Localise le dossier src/Data du dépôt
+
     public static string TrouverDossierDonnees()
     {
         string depuisCourant = Path.Combine(Directory.GetCurrentDirectory(), "src", "Data");
@@ -57,14 +53,11 @@ public class BaseDeDonnees
         return Path.Combine(AppContext.BaseDirectory, "Data");
     }
 
-    // ------------------------------------------------------------------
     //  Chargement au démarrage (RG-TRA-04)
-    // ------------------------------------------------------------------
-
-    /// <summary>
-    /// Charge les fichiers dans l'ordre de leurs dépendances (utilisateurs, médecins, patients,
-    /// médicaments, rendez-vous, consultations, ordonnances, mouvements), puis vérifie l'intégrité.
-    /// </summary>
+ 
+    // Charge les fichiers dans l'ordre de leurs dépendances (utilisateurs, médecins, patients
+    // médicaments, rendez-vous, consultations, ordonnances, mouvements), puis vérifie l'intégrité
+    
     public void ChargerTout()
     {
         Utilisateurs.Charger();
@@ -78,22 +71,9 @@ public class BaseDeDonnees
         VerifierIntegrite();
     }
 
-    // ------------------------------------------------------------------
+   
     //  Modification sécurisée (RG-TRA-02 et RG-TRA-08)
-    // ------------------------------------------------------------------
 
-    /// <summary>
-    /// Exécute une modification des données de façon « tout ou rien ».
-    /// <list type="number">
-    /// <item>Une copie de sécurité de chaque dépôt concerné est prise.</item>
-    /// <item>L'action modifie les listes en mémoire (elle peut lever une exception métier).</item>
-    /// <item>Chaque dépôt est ensuite écrit dans son fichier JSON.</item>
-    /// </list>
-    /// Si l'action ou une écriture échoue, la mémoire est rétablie, les fichiers déjà écrits sont
-    /// restaurés, et l'exception est relancée pour que le contrôleur l'affiche.
-    /// </summary>
-    /// <param name="action">Modifications à appliquer en mémoire.</param>
-    /// <param name="depots">TOUS les dépôts modifiés par l'action (ils sont sauvegardés et protégés).</param>
     public void Transaction(Action action, params IDepot[] depots)
     {
         List<string> copies = depots.Select(d => d.Instantane()).ToList();
@@ -111,29 +91,29 @@ public class BaseDeDonnees
         catch
         {
             // Retour arrière en mémoire (RG-TRA-02)
+
             for (int i = 0; i < depots.Length; i++) depots[i].Restaurer(copies[i]);
 
             // Restauration des fichiers déjà écrits (RG-TRA-08), au mieux
+
             foreach (int i in fichiersEcrits)
             {
-                try { depots[i].Sauvegarder(); } catch (HopitalException) { /* on ne masque pas l'erreur d'origine */ }
+                try { depots[i].Sauvegarder(); } catch (HopitalException) {}
             }
             throw;
         }
     }
 
-    // ------------------------------------------------------------------
     //  Vérification d'intégrité (RG-TRA-04 et RG-TRA-07)
-    // ------------------------------------------------------------------
 
-    /// <summary>
-    /// Contrôle les références, les unicités, la cohérence des statuts, l'absence de chevauchement
-    /// entre rendez-vous et l'égalité entre le stock de chaque médicament et la somme de ses mouvements.
-    /// Lève DonneesCorrompuesException à la première anomalie.
-    /// </summary>
+    // Contrôle les références, les unicités, la cohérence des statuts, l'absence de chevauchement
+    // entre rendez-vous et l'égalité entre le stock de chaque médicament et la somme de ses mouvements.
+    // Lève DonneesCorrompuesException à la première anomalie
+
     public void VerifierIntegrite()
     {
-        // ----- utilisateurs -----
+        // utilisateurs
+
         VerifierUnicite(Utilisateurs.Elements.Select(u => u.NomUtilisateur.ToLowerInvariant()), Utilisateurs.NomFichier, "nomUtilisateur");
         VerifierUnicite(Utilisateurs.Elements.Select(u => u.Email.ToLowerInvariant()), Utilisateurs.NomFichier, "email");
         foreach (var u in Utilisateurs.Elements)
@@ -143,7 +123,8 @@ public class BaseDeDonnees
             Exiger(Utilisateurs.Elements.Any(u => u.Role == Role.Administrateur && u.EstActif), Utilisateurs.NomFichier,
                    "aucun administrateur actif");
 
-        // ----- médecins -----
+        // médecins
+
         VerifierUnicite(Medecins.Elements.Select(m => m.UtilisateurId.ToString()), Medecins.NomFichier, "utilisateurId");
         VerifierUnicite(Medecins.Elements.Select(m => m.Matricule.ToLowerInvariant()), Medecins.NomFichier, "matricule");
         foreach (var m in Medecins.Elements)
@@ -155,17 +136,20 @@ public class BaseDeDonnees
                    $"plage de travail invalide pour {m.Matricule}");
         }
 
-        // ----- patients -----
+        //patients
+
         VerifierUnicite(Patients.Elements.Select(p => p.NumeroDossier.ToLowerInvariant()), Patients.NomFichier, "numeroDossier");
         VerifierUnicite(Patients.Elements.Select(p =>
             $"{p.Nom}|{p.Prenom}|{p.DateNaissance:yyyyMMdd}|{p.Telephone}".ToLowerInvariant()), Patients.NomFichier, "identité du patient");
 
-        // ----- médicaments -----
+        // médicaments
+
         VerifierUnicite(Medicaments.Elements.Select(m => m.Code.ToLowerInvariant()), Medicaments.NomFichier, "code");
         foreach (var m in Medicaments.Elements)
             Exiger(m.QuantiteStock >= 0 && m.SeuilAlerte >= 0, Medicaments.NomFichier, $"quantités négatives pour {m.Code}");
 
-        // ----- rendez-vous -----
+        // rendez-vous
+
         foreach (var r in RendezVous.Elements)
         {
             Exiger(Patients.Trouver(r.PatientId) != null, RendezVous.NomFichier, "patientId inconnu");
@@ -178,7 +162,8 @@ public class BaseDeDonnees
         VerifierAbsenceChevauchement(planifies.GroupBy(r => r.MedecinId), "médecin");
         VerifierAbsenceChevauchement(planifies.GroupBy(r => r.PatientId), "patient");
 
-        // ----- consultations -----
+        // consultations
+
         VerifierUnicite(Consultations.Elements.Select(c => c.RendezVousId.ToString()), Consultations.NomFichier, "rendezVousId");
         foreach (var c in Consultations.Elements)
         {
@@ -191,7 +176,8 @@ public class BaseDeDonnees
             }
         }
 
-        // ----- ordonnances et lignes -----
+        // ordonnances et lignes
+
         foreach (var o in Ordonnances.Elements)
         {
             Exiger(Consultations.Trouver(o.ConsultationId) != null, Ordonnances.NomFichier, "consultationId inconnu");
@@ -209,7 +195,8 @@ public class BaseDeDonnees
                    Ordonnances.NomFichier, "delivreeParId et dateDelivrance doivent être renseignés si et seulement si le statut est Delivree");
         }
 
-        // ----- mouvements de stock -----
+        // mouvements de stock
+
         foreach (var mv in MouvementsStock.Elements)
         {
             Exiger(Medicaments.Trouver(mv.MedicamentId) != null, MouvementsStock.NomFichier, "medicamentId inconnu");
@@ -221,7 +208,8 @@ public class BaseDeDonnees
                    MouvementsStock.NomFichier, "ordonnanceId obligatoire pour une sortie, vide sinon");
         }
 
-        // ----- RG-TRA-07 : stock = somme des mouvements -----
+        // RG-TRA-07 : stock = somme des mouvements
+
         foreach (var m in Medicaments.Elements)
         {
             int somme = MouvementsStock.Elements.Where(mv => mv.MedicamentId == m.Id).Sum(mv => mv.Delta());
@@ -241,7 +229,7 @@ public class BaseDeDonnees
         Exiger(!doublon, fichier, $"valeur en double pour {cle}");
     }
 
-    /// <summary>Vérifie qu'aucun groupe de rendez-vous planifiés ne contient deux créneaux qui se recouvrent.</summary>
+    //  Vérifie qu'aucun groupe de rendez-vous planifiés ne contient deux créneaux qui se recouvrent. 
     private static void VerifierAbsenceChevauchement(IEnumerable<IGrouping<Guid, RendezVous>> groupes, string proprietaire)
     {
         foreach (var groupe in groupes)

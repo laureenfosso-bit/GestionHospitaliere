@@ -4,10 +4,8 @@ using GestionHospitaliere.Models;
 
 namespace GestionHospitaliere.Controllers;
 
-/// <summary>
-/// Session de l'utilisateur connecté. Elle ne mémorise que son identifiant : l'utilisateur est relu
-/// dans les données à chaque accès, pour ne jamais conserver un objet périmé après un retour arrière.
-/// </summary>
+// Session de l'utilisateur connecté. Elle ne mémorise que son identifiant : l'utilisateur est relu
+// dans les données à chaque accès, pour ne jamais conserver un objet périmé après un retour arrière
 public class Session
 {
     private readonly BaseDeDonnees _bd;
@@ -17,7 +15,7 @@ public class Session
 
     public bool EstConnecte => _utilisateurId.HasValue;
 
-    /// <summary>Utilisateur connecté (lève AccesRefuseException si aucune session n'est ouverte).</summary>
+    //  Utilisateur connecté (lève AccesRefuseException si aucune session n'est ouverte)
     public Utilisateur Utilisateur =>
         _utilisateurId.HasValue
             ? _bd.Utilisateurs.Obtenir(_utilisateurId.Value, "Utilisateur connecté")
@@ -27,7 +25,7 @@ public class Session
 
     public void Fermer() => _utilisateurId = null;
 
-    /// <summary>Vérifie que le rôle de l'utilisateur connecté fait partie des rôles autorisés (RG-AUT-05).</summary>
+    //  Vérifie que le rôle de l'utilisateur connecté fait partie des rôles autorisés (RG-AUT-05)
     public void ExigerRole(params Role[] rolesAutorises)
     {
         if (!rolesAutorises.Contains(Utilisateur.Role))

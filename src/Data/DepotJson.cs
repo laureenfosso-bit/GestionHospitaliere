@@ -5,11 +5,9 @@ using GestionHospitaliere.Models;
 
 namespace GestionHospitaliere.Data;
 
-/// <summary>
-/// Dépôt générique : une liste en mémoire (List&lt;T&gt;) sauvegardée dans un fichier JSON.
-/// C'est la seule classe, avec BaseDeDonnees, à connaître le format de stockage :
-/// les contrôleurs lui demandent des éléments ou de sauvegarder, sans savoir où ni comment.
-/// </summary>
+// Dépôt générique : une liste en mémoire (List&lt;T&gt;) sauvegardée dans un fichier JSON.
+// C'est la seule classe, avec BaseDeDonnees, à connaître le format de stockage :
+// les contrôleurs lui demandent des éléments ou de sauvegarder, sans savoir où ni comment
 public class DepotJson<T> : IDepot where T : Entite
 {
     private List<T> _elements = new();
@@ -23,33 +21,30 @@ public class DepotJson<T> : IDepot where T : Entite
         _chemin = Path.Combine(dossier, nomFichier);
     }
 
-    /// <summary>Contenu actuel du dépôt, en lecture seule. Les modifications passent par Ajouter et Supprimer.</summary>
+    // Contenu actuel du dépôt, en lecture seule. Les modifications passent par Ajouter et Supprimer
     public IReadOnlyList<T> Elements => _elements;
 
-    // ------------------------------------------------------------------
     //  Accès aux éléments
-    // ------------------------------------------------------------------
 
     public void Ajouter(T element) => _elements.Add(element);
 
     public bool Supprimer(T element) => _elements.Remove(element);
 
-    /// <summary>Retourne l'élément ayant cet identifiant, ou null s'il n'existe pas.</summary>
+    // Retourne l'élément ayant cet identifiant, ou null s'il n'existe pas
     public T? Trouver(Guid id) => _elements.FirstOrDefault(e => e.Id == id);
 
-    /// <summary>Retourne l'élément ayant cet identifiant, ou lève ElementIntrouvableException.</summary>
+    // Retourne l'élément ayant cet identifiant, ou lève ElementIntrouvableException
     public T Obtenir(Guid id, string libelle) =>
         Trouver(id) ?? throw new ElementIntrouvableException($"{libelle} introuvable.");
 
-    // ------------------------------------------------------------------
     //  Lecture et écriture du fichier JSON
-    // ------------------------------------------------------------------
 
     public void Charger()
     {
         if (!File.Exists(_chemin))
         {
             // Premier lancement : le fichier sera créé à la première sauvegarde.
+
             _elements = new List<T>();
             return;
         }
@@ -73,10 +68,9 @@ public class DepotJson<T> : IDepot where T : Entite
         }
     }
 
-    /// <summary>
-    /// Écrit d'abord dans un fichier temporaire, qui remplace ensuite le fichier réel (RG-TRA-03) :
-    /// un arrêt en cours d'écriture ne laisse jamais un fichier à moitié écrit.
-    /// </summary>
+    // Écrit d'abord dans un fichier temporaire, qui remplace ensuite le fichier réel (RG-TRA-03) :
+    // un arrêt en cours d'écriture ne laisse jamais un fichier à moitié écrit
+    
     public void Sauvegarder()
     {
         string temporaire = _chemin + ".tmp";
@@ -89,14 +83,13 @@ public class DepotJson<T> : IDepot where T : Entite
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            try { if (File.Exists(temporaire)) File.Delete(temporaire); } catch { /* nettoyage au mieux */ }
+            try { if (File.Exists(temporaire)) File.Delete(temporaire); } catch {}
             throw new PersistanceException($"Écriture impossible du fichier {NomFichier}.", ex);
         }
     }
 
-    // ------------------------------------------------------------------
     //  Copies de sécurité (retour arrière, RG-TRA-02 et RG-TRA-08)
-    // ------------------------------------------------------------------
+
 
     public string Instantane() => JsonSerializer.Serialize(_elements, OptionsJson.Options);
 

@@ -4,10 +4,8 @@ using GestionHospitaliere.Views;
 
 namespace GestionHospitaliere.Controllers;
 
-/// <summary>
-/// Socle commun des contrôleurs : accès aux données, à la session et à la vue du module,
-/// et exécution protégée des actions (RG-TRA-05).
-/// </summary>
+// Socle commun des contrôleurs : accès aux données, à la session et à la vue du module,
+// et exécution protégée des actions (RG-TRA-05).
 public abstract class ControleurBase<TVue> where TVue : VueBase
 {
     protected readonly BaseDeDonnees Bd;
@@ -21,10 +19,9 @@ public abstract class ControleurBase<TVue> where TVue : VueBase
         Vue = vue;
     }
 
-    /// <summary>
-    /// Exécute une action de menu en interceptant toutes les exceptions : la vue affiche un message
-    /// clair et le programme continue, il ne plante jamais (RG-TRA-05).
-    /// </summary>
+    // Exécute une action de menu en interceptant toutes les exceptions : la vue affiche un message
+    // clair et le programme continue, il ne plante jamais (RG-TRA-05).
+
     protected void Executer(Action action)
     {
         try
@@ -41,7 +38,7 @@ public abstract class ControleurBase<TVue> where TVue : VueBase
         }
         catch (Exception ex) when (ex is not FinDeSaisieException)
         {
-            // Filet de sécurité : une erreur imprévue ne doit pas arrêter l'application.
+            // Filet de sécurité : une erreur imprévue ne doit pas arrêter l'application
             Vue.AfficherErreur($"Erreur inattendue : {ex.Message}");
         }
     }

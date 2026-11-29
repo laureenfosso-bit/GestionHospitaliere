@@ -5,17 +5,7 @@ using GestionHospitaliere.Data;
 using GestionHospitaliere.Exceptions;
 using GestionHospitaliere.Views;
 
-// =====================================================================
-//  Point d'entrée de l'application « Système de gestion hospitalière ».
-//
-//  Architecture MVC : Program ne contient aucune logique métier.
-//  Il charge les données, puis confie la main à ApplicationControleur.
-//
-//  Lancement :
-//    dotnet run                 application console (par défaut)
-//    dotnet run avec « api »    API REST ASP.NET Core (voir src/Api)
-//  Les deux modes partagent le même modèle, les mêmes contrôleurs et les mêmes fichiers JSON.
-// =====================================================================
+//  Point d'entrée de l'application
 
 Console.OutputEncoding = Encoding.UTF8;
 
@@ -34,7 +24,8 @@ catch (HopitalException ex)
     return 1;
 }
 
-// Mode API : « dotnet run api » (l'argument « api » est retiré avant de passer la main à ASP.NET Core).
+// apis Asp.Net
+
 if (args.Contains("api"))
 {
     ApiServeur.Lancer(args.Where(a => a != "api").ToArray(), baseDeDonnees);

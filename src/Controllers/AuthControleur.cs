@@ -5,10 +5,9 @@ using GestionHospitaliere.Views;
 
 namespace GestionHospitaliere.Controllers;
 
-/// <summary>
-/// Module 1 : authentification et gestion des comptes.
-/// Règles appliquées : RG-AUT-01 à RG-AUT-13 (connexion, verrouillage, rôles, comptes, mots de passe).
-/// </summary>
+
+// Module 1 : authentification et gestion des comptes.
+// Règles appliquées : RG-AUT-01 à RG-AUT-13 (connexion, verrouillage, rôles, comptes, mots de passe).
 public class AuthControleur : ControleurBase<ConnexionVue>
 {
     private readonly CompteVue _compteVue;
@@ -16,20 +15,20 @@ public class AuthControleur : ControleurBase<ConnexionVue>
     public AuthControleur(BaseDeDonnees bd, Session session, ConnexionVue vue, CompteVue compteVue)
         : base(bd, session, vue) => _compteVue = compteVue;
 
-    // ==================================================================
-    //  Logique métier (testable sans console)
-    // ==================================================================
+    //  Logique métier
 
-    /// <summary>Vrai tant qu'aucun compte n'existe (premier lancement de l'application).</summary>
+    // Vrai tant qu'aucun compte n'existe (premier lancement de l'application)
+    // ici on creer le 1ere user qui est l'administrateur ensuite il creer les autres users et leurs attributs un role
     public bool AucunUtilisateur() => Bd.Utilisateurs.Elements.Count == 0;
 
-    /// <summary>
-    /// Connexion (diagramme de séquence « Se connecter »). Ouvre la session si les identifiants sont corrects.
-    /// Ordre des contrôles : champs, existence, verrouillage, désactivation, mot de passe.
-    /// </summary>
+
+    // Connexion (diagramme de séquence « Se connecter »). Ouvre la session si les identifiants sont corrects.
+    // Ordre des contrôles : champs, existence, verrouillage, désactivation, mot de passe.
+
     public Utilisateur SeConnecter(string? nomUtilisateur, string? motDePasse)
     {
         // RG-AUT-01 : champs obligatoires
+
         if (string.IsNullOrWhiteSpace(nomUtilisateur) || string.IsNullOrEmpty(motDePasse))
             throw new ValidationException("Le nom d'utilisateur et le mot de passe sont obligatoires.");
 
@@ -37,10 +36,13 @@ public class AuthControleur : ControleurBase<ConnexionVue>
             string.Equals(u.NomUtilisateur, nomUtilisateur.Trim(), StringComparison.OrdinalIgnoreCase));
 
         // RG-AUT-02 : message identique que l'identifiant ou le mot de passe soit faux
+        // sans retour de la donnees exact erroner
+
         if (utilisateur == null)
             throw new IdentifiantsInvalidesException();
 
         // RG-AUT-13 : compte verrouillé
+
         if (utilisateur.EstVerrouille())
         {
             int minutes = (int)Math.Ceiling((utilisateur.VerrouilleJusqua!.Value - DateTime.UtcNow).TotalMinutes);
@@ -48,12 +50,14 @@ public class AuthControleur : ControleurBase<ConnexionVue>
         }
 
         // RG-AUT-03 : compte désactivé
+
         if (!utilisateur.EstActif)
             throw new CompteDesactiveException();
 
         if (!utilisateur.VerifierMotDePasse(motDePasse))
         {
             // Échec : le compteur est incrémenté et sauvegardé ; au 5e échec le compte est verrouillé 1 heure.
+
             Bd.Transaction(utilisateur.EnregistrerEchec, Bd.Utilisateurs);
             if (utilisateur.EstVerrouille())
                 throw new CompteVerrouilleException("Compte verrouillé pour 1 heure après 5 échecs consécutifs.");
@@ -61,6 +65,7 @@ public class AuthControleur : ControleurBase<ConnexionVue>
         }
 
         // RG-AUT-04 : succès, compteur remis à zéro et dernière connexion mise à jour
+
         Bd.Transaction(() =>
         {
             utilisateur.ReinitialiserEchecs();
@@ -73,7 +78,8 @@ public class AuthControleur : ControleurBase<ConnexionVue>
 
     public void SeDeconnecter() => Session.Fermer();
 
-    /// <summary>Crée l'administrateur initial, uniquement tant qu'aucun compte n'existe.</summary>
+    // Crée l'administrateur initial, uniquement tant qu'aucun compte n'existe
+
     public Utilisateur CreerPremierAdministrateur(DonneesCompte donnees)
     {
         if (!AucunUtilisateur())
@@ -81,7 +87,7 @@ public class AuthControleur : ControleurBase<ConnexionVue>
         return CreerCompteInterne(donnees with { Role = Role.Administrateur, Medecin = null });
     }
 
-    /// <summary>Crée un compte utilisateur (RG-AUT-06 : administrateur uniquement).</summary>
+    // Crée un compte utilisateur (RG-AUT-06 : administrateur uniquement)
     public Utilisateur CreerCompte(DonneesCompte donnees)
     {
         Session.ExigerRole(Role.Administrateur);
@@ -90,6 +96,7 @@ public class AuthControleur : ControleurBase<ConnexionVue>
 
     private Utilisateur CreerCompteInterne(DonneesCompte d)
     {
+
         // Validité (RG-AUT-07, RG-AUT-08)
         string nomUtilisateur = Validateur.NomUtilisateurValide(d.NomUtilisateur);
         Validateur.MotDePasseRobuste(d.MotDePasse);
@@ -99,6 +106,7 @@ public class AuthControleur : ControleurBase<ConnexionVue>
         string telephone = Validateur.TelephoneValide(d.Telephone);
 
         // Unicité (RG-AUT-07)
+
         if (Bd.Utilisateurs.Elements.Any(u => string.Equals(u.NomUtilisateur, nomUtilisateur, StringComparison.OrdinalIgnoreCase)))
             throw new DoublonException("Ce nom d'utilisateur existe déjà.");
         if (Bd.Utilisateurs.Elements.Any(u => string.Equals(u.Email, email, StringComparison.OrdinalIgnoreCase)))
@@ -112,6 +120,7 @@ public class AuthControleur : ControleurBase<ConnexionVue>
         utilisateur.DefinirMotDePasse(d.MotDePasse);
 
         // RG-AUT-09 : un compte Médecin crée aussi son profil
+
         Medecin? profil = d.Role == Role.Medecin ? ConstruireProfilMedecin(utilisateur.Id, d.Medecin) : null;
 
         Bd.Transaction(() =>
@@ -169,7 +178,7 @@ public class AuthControleur : ControleurBase<ConnexionVue>
         }, Bd.Utilisateurs);
     }
 
-    /// <summary>Désactive un compte (RG-AUT-10 et RG-AUT-11) : le compte n'est jamais supprimé.</summary>
+    // Désactive un compte (RG-AUT-10 et RG-AUT-11) : le compte n'est jamais supprimé
     public void DesactiverCompte(Guid id)
     {
         Session.ExigerRole(Role.Administrateur);
@@ -187,11 +196,10 @@ public class AuthControleur : ControleurBase<ConnexionVue>
         Bd.Transaction(() => { u.EstActif = false; u.Toucher(); }, Bd.Utilisateurs);
     }
 
-    /// <summary>
-    /// Change le rôle d'un utilisateur. Passer à Médecin exige un profil. Quitter le rôle Médecin est
-    /// refusé si le médecin a des rendez-vous planifiés (RG-AUT-11), et aussi s'il a un historique de
-    /// rendez-vous (intégrité : son profil ne peut pas disparaître tant qu'il est référencé).
-    /// </summary>
+    // Change le rôle d'un utilisateur. Passer à Médecin exige un profil. Quitter le rôle Médecin est
+    // refusé si le médecin a des rendez-vous planifiés (RG-AUT-11), et aussi s'il a un historique de
+    // rendez-vous (son profil ne peut pas disparaître tant qu'il est référencé)
+  
     public void AttribuerRole(Guid id, Role nouveauRole, DonneesMedecin? profil = null)
     {
         Session.ExigerRole(Role.Administrateur);
@@ -221,7 +229,7 @@ public class AuthControleur : ControleurBase<ConnexionVue>
         }, Bd.Utilisateurs, Bd.Medecins);
     }
 
-    /// <summary>Changement de mot de passe de l'utilisateur connecté (RG-AUT-12).</summary>
+    // Changement de mot de passe de l'utilisateur connecté (RG-AUT-12)
     public void ChangerMotDePasse(string ancien, string nouveau)
     {
         Utilisateur u = Session.Utilisateur;
@@ -243,13 +251,12 @@ public class AuthControleur : ControleurBase<ConnexionVue>
         return profil != null && Bd.RendezVous.Elements.Any(r => r.MedecinId == profil.Id && r.Statut == StatutRendezVous.Planifie);
     }
 
-    // ==================================================================
     //  Parcours interactifs (appellent la vue)
-    // ==================================================================
+ 
 
-    /// <summary>
-    /// Premier lancement : propose de créer l'administrateur initial. Retourne false si l'utilisateur renonce.
-    /// </summary>
+    // Premier lancement : propose de créer l'administrateur initial. Retourne false si l'utilisateur renonce 
+    // a la creation de compte
+
     public bool InitialiserSiNecessaire()
     {
         if (!AucunUtilisateur()) return true;
@@ -270,10 +277,9 @@ public class AuthControleur : ControleurBase<ConnexionVue>
         }
     }
 
-    /// <summary>
-    /// Écran de connexion : boucle tant que l'utilisateur n'est pas connecté.
-    /// Retourne false si l'utilisateur choisit de quitter l'application.
-    /// </summary>
+    // Écran de connexion : boucle tant que l'utilisateur n'est pas connecté.
+    // Retourne false si l'utilisateur choisit de quitter l'application
+   
     public bool OuvrirSession()
     {
         Vue.AfficherBienvenue();
@@ -309,13 +315,13 @@ public class AuthControleur : ControleurBase<ConnexionVue>
         Vue.AfficherSucces("Mot de passe modifié.");
     });
 
-    /// <summary>Menu de gestion des comptes (administrateur).</summary>
+    // Menu de gestion des comptes (administrateur)
     public void MenuComptes()
     {
         Session.ExigerRole(Role.Administrateur);
         while (true)
         {
-            int choix = Vue.ChoisirMenu("GESTION DES COMPTES", new[]
+            int choix = Vue.ChoisirMenu("Gestion de compte", new[]
             {
                 "Créer un compte", "Lister les comptes", "Modifier un compte", "Désactiver un compte", "Attribuer un rôle"
             });

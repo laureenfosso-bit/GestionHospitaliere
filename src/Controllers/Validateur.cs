@@ -3,16 +3,15 @@ using GestionHospitaliere.Exceptions;
 
 namespace GestionHospitaliere.Controllers;
 
-/// <summary>
-/// Contrôles de validité réutilisés par les contrôleurs : champs obligatoires, formats, plages de valeurs.
-/// Toute donnée invalide lève une ValidationException avec un message clair.
-/// </summary>
+// Contrôles de validité réutilisés par les contrôleurs : champs obligatoires, formats, plages de valeurs.
+// Toute donnée invalide lève une ValidationException avec un message clair
+
 public static class Validateur
 {
     private static readonly Regex Email = new(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.Compiled);
     private static readonly Regex Telephone = new(@"^\+?[0-9]{8,15}$", RegexOptions.Compiled);
 
-    /// <summary>Exige un texte non vide et retourne sa version nettoyée (espaces de début et de fin retirés).</summary>
+    //  Exige un texte non vide et retourne sa version nettoyée (espaces de début et de fin retirés)
     public static string Obligatoire(string? valeur, string champ)
     {
         if (string.IsNullOrWhiteSpace(valeur))
@@ -20,11 +19,11 @@ public static class Validateur
         return valeur.Trim();
     }
 
-    /// <summary>Retourne null si le texte est vide, sinon le texte nettoyé (champ facultatif).</summary>
+    //  Retourne null si le texte est vide, sinon le texte nettoyé (champ facultatif)
     public static string? Facultatif(string? valeur) =>
         string.IsNullOrWhiteSpace(valeur) ? null : valeur.Trim();
 
-    /// <summary>Exige un numéro de téléphone valide (8 à 15 chiffres, « + » initial facultatif) ; espaces et tirets tolérés.</summary>
+    //  Exige un numéro de téléphone valide 
     public static string TelephoneValide(string? valeur, string champ = "Téléphone")
     {
         string brut = Obligatoire(valeur, champ);
@@ -42,7 +41,7 @@ public static class Validateur
         return email;
     }
 
-    /// <summary>Nom d'utilisateur : 3 à 30 caractères, sans espace.</summary>
+    //  Nom d'utilisateur : 3 à 30 caractères, sans espace
     public static string NomUtilisateurValide(string? valeur)
     {
         string nom = Obligatoire(valeur, "Nom d'utilisateur");
@@ -51,7 +50,7 @@ public static class Validateur
         return nom;
     }
 
-    /// <summary>Robustesse du mot de passe (RG-AUT-08) : huit caractères minimum avec au moins une lettre et un chiffre.</summary>
+    //  Robustesse du mot de passe (RG-AUT-08) : huit caractères minimum avec au moins une lettre et un chiffre 
     public static string MotDePasseRobuste(string? valeur)
     {
         if (string.IsNullOrEmpty(valeur) || valeur.Length < 8 || !valeur.Any(char.IsLetter) || !valeur.Any(char.IsDigit))

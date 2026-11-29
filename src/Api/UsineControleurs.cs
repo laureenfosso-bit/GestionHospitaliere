@@ -4,12 +4,11 @@ using GestionHospitaliere.Views;
 
 namespace GestionHospitaliere.Api;
 
-/// <summary>
-/// Assemble, pour une requête, les mêmes contrôleurs que l'application console, autour de la session de
-/// l'utilisateur authentifié. L'API réutilise ainsi à l'identique toutes les règles de gestion
-/// (RG-xxx), les contrôles de rôle et la gestion des exceptions : aucune règle n'est dupliquée.
-/// Les vues sont créées mais jamais utilisées en mode API.
-/// </summary>
+// Assemble, pour une requête, les mêmes contrôleurs que l'application console, autour de la session de
+// l'utilisateur authentifié. L'API réutilise ainsi à l'identique toutes les règles de gestion
+// (RG-xxx), les contrôles de rôle et la gestion des exceptions : aucune règle n'est dupliquée.
+// Les vues sont créées mais jamais utilisées en mode API
+
 public class UsineControleurs
 {
     public AuthControleur Auth { get; }

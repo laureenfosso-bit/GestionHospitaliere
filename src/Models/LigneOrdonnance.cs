@@ -1,9 +1,7 @@
 namespace GestionHospitaliere.Models;
 
-/// <summary>
-/// Un médicament prescrit dans une ordonnance. Dans les fichiers JSON, les lignes
-/// sont imbriquées dans le tableau « lignes » de leur ordonnance.
-/// </summary>
+// Un médicament prescrit dans une ordonnance. Dans les fichiers JSON, les lignes
+// sont imbriquées dans le tableau « lignes » de leur ordonnance.
 public class LigneOrdonnance : Entite
 {
     public Guid MedicamentId { get; set; }

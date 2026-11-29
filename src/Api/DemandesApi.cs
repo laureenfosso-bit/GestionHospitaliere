@@ -2,12 +2,10 @@ using GestionHospitaliere.Models;
 
 namespace GestionHospitaliere.Api;
 
-// =====================================================================
 //  Corps des requêtes et des réponses de l'API.
 //  Pour la création de comptes, de patients, de consultations et de médicaments,
 //  l'API réutilise directement les objets de transfert des contrôleurs
 //  (DonneesCompte, DonneesPatient, DonneesConsultation, DonneesMedicament).
-// =====================================================================
 
 public record ConnexionDemande(string NomUtilisateur, string MotDePasse);
 
@@ -38,10 +36,8 @@ public record EntreeDemande(int Quantite, string? Motif);
 
 public record CorrectionDemande(int Quantite, string Motif);
 
-/// <summary>
-/// Représentation publique d'un compte : l'empreinte du mot de passe et le sel
-/// ne sont JAMAIS renvoyés par l'API.
-/// </summary>
+// Représentation publique d'un compte : l'empreinte du mot de passe
+// ne sont JAMAIS renvoyés par l'API.
 public record CompteDto(Guid Id, string NomUtilisateur, Role Role, string Nom, string Prenom, string Email,
                         string Telephone, bool EstActif, DateTime? DerniereConnexion)
 {

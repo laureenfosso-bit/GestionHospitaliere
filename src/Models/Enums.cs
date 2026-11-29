@@ -1,12 +1,10 @@
 namespace GestionHospitaliere.Models;
 
-// =====================================================================
 //  Énumérations du modèle.
 //  Dans les fichiers JSON, elles sont stockées sous forme de texte
 //  (par exemple "Planifie"), jamais sous forme de numéro.
-// =====================================================================
 
-/// <summary>Rôle d'un utilisateur : détermine ce qu'il a le droit de faire.</summary>
+// Rôle d'un utilisateur : détermine ce qu'il a le droit de faire
 public enum Role
 {
     Administrateur,
@@ -30,7 +28,7 @@ public enum GroupeSanguin
     Inconnu
 }
 
-/// <summary>Cycle de vie d'un rendez-vous : Planifie vers Honore ou Annule (états définitifs, RG-RDV-07).</summary>
+// Cycle de vie d'un rendez-vous : Planifie vers Honore ou Annule (états définitifs, RG-RDV-07)
 public enum StatutRendezVous
 {
     Planifie,

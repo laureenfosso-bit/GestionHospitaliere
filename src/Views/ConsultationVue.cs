@@ -3,12 +3,12 @@ using GestionHospitaliere.Models;
 
 namespace GestionHospitaliere.Views;
 
-/// <summary>Écrans du module Consultations : rendez-vous du jour, saisie médicale, ordonnances, dossier médical.</summary>
+// Écrans du module Consultations : rendez-vous du jour, saisie médicale, ordonnances, dossier médical
 public class ConsultationVue : VueBase
 {
     public void AfficherRendezVousDuJour(IList<RendezVousAffichage> rendezVous)
     {
-        Ecran.Titre("RENDEZ-VOUS DU JOUR");
+        Ecran.Titre("Rendez-vous du jour");
         if (rendezVous.Count == 0) { Ecran.Info("Aucun rendez-vous aujourd'hui."); return; }
         foreach (RendezVousAffichage r in rendezVous) Ecran.Ligne("  " + RendezVousVue.Formater(r));
     }
@@ -23,10 +23,10 @@ public class ConsultationVue : VueBase
     public OrdonnanceAffichage? ChoisirOrdonnance(IList<OrdonnanceAffichage> ordonnances) =>
         Ecran.ChoisirDansListe("Choisir une ordonnance", ordonnances, FormaterOrdonnance);
 
-    /// <summary>Saisie médicale. Pour une consultation existante, un champ laissé vide conserve sa valeur.</summary>
+    // Saisie médicale. Pour une consultation existante, un champ laissé vide conserve sa valeur
     public DonneesConsultation SaisirConsultation(Consultation existant)
     {
-        Ecran.Titre("SAISIE MÉDICALE");
+        Ecran.Titre("Saisie medicale");
         Ecran.Info("Laissez un champ vide pour conserver sa valeur actuelle.");
         string? symptomes = Garder("Symptômes", existant.Symptomes);
         string? diagnostic = Garder("Diagnostic", existant.Diagnostic);
@@ -46,9 +46,7 @@ public class ConsultationVue : VueBase
     public void AfficherConsultationDemarree(RendezVousAffichage r) =>
         Ecran.Succes($"Consultation démarrée pour {r.Patient}.");
 
-    // ------------------------------------------------------------------
     //  Ordonnances
-    // ------------------------------------------------------------------
 
     public Medicament? ChoisirMedicament(IList<Medicament> medicaments) =>
         Ecran.ChoisirDansListe("Choisir un médicament", medicaments, m => $"{m.Code} - {m.Nom} {m.Dosage} ({m.Forme})");
@@ -72,14 +70,12 @@ public class ConsultationVue : VueBase
     public static string FormaterOrdonnance(OrdonnanceAffichage o) =>
         $"{Ecran.DateHeure(o.Ordonnance.DateEmission)} - {o.Patient} - {o.Lignes.Count} médicament(s) - {Libelles.Statut(o.Ordonnance.Statut)}";
 
-    // ------------------------------------------------------------------
     //  Dossier médical
-    // ------------------------------------------------------------------
 
-    /// <summary>Affiche le dossier médical : le patient et l'ensemble de ses consultations et ordonnances.</summary>
+    // Affiche le dossier médical : le patient et l'ensemble de ses consultations et ordonnances
     public void AfficherDossier(Patient patient, IList<EntreeDossier> entrees)
     {
-        Ecran.Titre($"DOSSIER MÉDICAL - {patient.NomComplet()} ({patient.NumeroDossier})");
+        Ecran.Titre($"Dossier medical - {patient.NomComplet()} ({patient.NumeroDossier})");
         Ecran.Ligne($"  Groupe sanguin : {Libelles.Groupe(patient.GroupeSanguin)}   " +
                     $"Allergies : {(patient.Allergies.Count == 0 ? "aucune" : string.Join(", ", patient.Allergies))}");
         if (entrees.Count == 0) { Ecran.Info("Aucune consultation enregistrée."); return; }

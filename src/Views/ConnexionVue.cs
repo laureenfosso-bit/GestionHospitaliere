@@ -3,16 +3,16 @@ using GestionHospitaliere.Models;
 
 namespace GestionHospitaliere.Views;
 
-/// <summary>Écrans de connexion, de premier lancement et de changement de mot de passe.</summary>
+// Écrans de connexion, de premier lancement et de changement de mot de passe
 public class ConnexionVue : VueBase
 {
     public void AfficherBienvenue()
     {
         Ecran.Titre("SYSTÈME DE GESTION HOSPITALIÈRE");
-        Ecran.Info("Connectez-vous pour accéder à l'application.");
+        Ecran.Info("Connectez-vous pour accéder à l'application");
     }
 
-    /// <summary>Demande les identifiants. Retourne null si l'utilisateur veut quitter (« q »).</summary>
+    // Demande les identifiants. Retourne null si l'utilisateur veut quitter (« q »)
     public (string NomUtilisateur, string MotDePasse)? SaisirIdentifiants()
     {
         Ecran.Ligne();
@@ -27,14 +27,12 @@ public class ConnexionVue : VueBase
 
     public void AfficherDeconnexion() => Ecran.Info("Vous êtes déconnecté.");
 
-    // ------------------------------------------------------------------
     //  Premier lancement
-    // ------------------------------------------------------------------
 
-    /// <summary>Premier lancement : aucun compte n'existe, il faut créer l'administrateur initial.</summary>
+    // Premier lancement : aucun compte n'existe, il faut créer l'administrateur initial
     public DonneesCompte SaisirPremierAdministrateur()
     {
-        Ecran.Titre("PREMIER LANCEMENT");
+        Ecran.Titre("Premier lancement");
         Ecran.Info("Aucun utilisateur n'existe. Créez le compte de l'administrateur initial.");
         string nomUtilisateur = Ecran.LireTexte("Nom d'utilisateur");
         string motDePasse = Ecran.LireMotDePasse("Mot de passe (8 caractères minimum, lettres et chiffres)");
@@ -45,13 +43,11 @@ public class ConnexionVue : VueBase
         return new DonneesCompte(nomUtilisateur, motDePasse, Role.Administrateur, nom, prenom, email, telephone, null);
     }
 
-    // ------------------------------------------------------------------
     //  Changement de mot de passe
-    // ------------------------------------------------------------------
 
     public (string Ancien, string Nouveau) SaisirChangementMotDePasse()
     {
-        Ecran.Titre("CHANGER MON MOT DE PASSE");
+        Ecran.Titre("Changer mon mots de passe");
         string ancien = Ecran.LireMotDePasse("Mot de passe actuel");
         string nouveau = Ecran.LireMotDePasse("Nouveau mot de passe");
         return (ancien, nouveau);

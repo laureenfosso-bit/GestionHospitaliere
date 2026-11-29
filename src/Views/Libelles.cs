@@ -2,7 +2,7 @@ using GestionHospitaliere.Models;
 
 namespace GestionHospitaliere.Views;
 
-/// <summary>Libellés lisibles des valeurs d'énumération, pour l'affichage uniquement.</summary>
+// Libellés lisibles des valeurs d'énumération, pour l'affichage uniquement
 public static class Libelles
 {
     public static string Groupe(GroupeSanguin g) => g switch

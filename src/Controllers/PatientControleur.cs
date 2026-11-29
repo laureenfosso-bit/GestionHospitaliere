@@ -5,19 +5,15 @@ using GestionHospitaliere.Views;
 
 namespace GestionHospitaliere.Controllers;
 
-/// <summary>
-/// Module 2 : gestion des patients.
-/// Règles appliquées : RG-PAT-01 à RG-PAT-08 (saisie valide, doublons, numéro de dossier, archivage).
-/// </summary>
+// Module 2 : gestion des patients.
+// Règles appliquées : RG-PAT-01 à RG-PAT-08 (saisie valide, doublons, numéro de dossier, archivage)
 public class PatientControleur : ControleurBase<PatientVue>
 {
     public PatientControleur(BaseDeDonnees bd, Session session, PatientVue vue) : base(bd, session, vue) { }
 
-    // ==================================================================
     //  Logique métier
-    // ==================================================================
 
-    /// <summary>Enregistre un nouveau patient (RG-PAT-01 à RG-PAT-05).</summary>
+    // Enregistre un nouveau patient (RG-PAT-01 à RG-PAT-05)
     public Patient Enregistrer(DonneesPatient donnees)
     {
         Session.ExigerRole(Role.Receptionniste);                       // RG-PAT-01
@@ -34,13 +30,14 @@ public class PatientControleur : ControleurBase<PatientVue>
         return patient;
     }
 
-    /// <summary>Modifie un patient. L'identifiant et le numéro de dossier ne changent jamais.</summary>
+    // Modifie un patient. L'identifiant et le numéro de dossier ne changent jamais
     public void Modifier(Guid id, DonneesPatient donnees)
     {
         Session.ExigerRole(Role.Receptionniste);
         Patient patient = Bd.Patients.Obtenir(id, "Patient");
 
-        // On travaille sur une copie pour valider avant de modifier le patient réel.
+        // On travaille sur une copie pour valider avant de modifier le patient réel
+
         Patient brouillon = new()
         {
             Id = patient.Id, NumeroDossier = patient.NumeroDossier, EstArchive = patient.EstArchive
@@ -55,7 +52,7 @@ public class PatientControleur : ControleurBase<PatientVue>
         }, Bd.Patients);
     }
 
-    /// <summary>Recherche par nom, prénom, numéro de dossier ou téléphone (RG-PAT-06).</summary>
+    // Recherche par nom, prénom, numéro de dossier ou téléphone (RG-PAT-06)
     public List<Patient> Rechercher(string? critere)
     {
         Session.ExigerRole(Role.Receptionniste, Role.Medecin);
@@ -76,7 +73,7 @@ public class PatientControleur : ControleurBase<PatientVue>
         return Bd.Patients.Obtenir(id, "Patient");
     }
 
-    /// <summary>Archive un patient. Impossible s'il a un rendez-vous planifié (RG-PAT-07).</summary>
+    // Archive un patient. Impossible s'il a un rendez-vous planifié (RG-PAT-07)
     public void Archiver(Guid id)
     {
         Session.ExigerRole(Role.Receptionniste);
@@ -90,7 +87,7 @@ public class PatientControleur : ControleurBase<PatientVue>
         Bd.Transaction(() => { patient.EstArchive = true; patient.Toucher(); }, Bd.Patients);
     }
 
-    /// <summary>Supprime définitivement un patient, seulement s'il n'a aucun historique (RG-PAT-08).</summary>
+    // Supprime définitivement un patient, seulement s'il n'a aucun historique (RG-PAT-08)
     public void Supprimer(Guid id)
     {
         Session.ExigerRole(Role.Receptionniste);
@@ -102,11 +99,9 @@ public class PatientControleur : ControleurBase<PatientVue>
         Bd.Transaction(() => Bd.Patients.Supprimer(patient), Bd.Patients);
     }
 
-    // ------------------------------------------------------------------
     //  Outils internes
-    // ------------------------------------------------------------------
 
-    /// <summary>Valide la saisie (RG-PAT-02, RG-PAT-03) et la recopie dans le patient.</summary>
+    // Valide la saisie (RG-PAT-02, RG-PAT-03) et la recopie dans le patient
     private static void Appliquer(Patient p, DonneesPatient d)
     {
         string nom = Validateur.Obligatoire(d.Nom, "Nom");
@@ -132,7 +127,7 @@ public class PatientControleur : ControleurBase<PatientVue>
         p.PersonneAPrevenirTelephone = contactTel;
     }
 
-    /// <summary>RG-PAT-04 : mêmes nom, prénom, date de naissance et téléphone qu'un autre patient.</summary>
+    // RG-PAT-04 : mêmes nom, prénom, date de naissance et téléphone qu'un autre patient
     private void VerifierDoublon(Patient p)
     {
         bool doublon = Bd.Patients.Elements.Any(autre =>
@@ -145,7 +140,7 @@ public class PatientControleur : ControleurBase<PatientVue>
             throw new DoublonException("Un patient avec les mêmes nom, prénom, date de naissance et téléphone existe déjà.");
     }
 
-    /// <summary>Numéro lisible de la forme PAT-AAAA-NNNN : le plus grand numéro de l'année plus un (RG-PAT-05).</summary>
+    // Numéro lisible de la forme PAT-AAAA-NNNN : le plus grand numéro de l'année plus un (RG-PAT-05)
     private string GenererNumeroDossier()
     {
         int annee = DateTime.UtcNow.Year;
@@ -160,15 +155,12 @@ public class PatientControleur : ControleurBase<PatientVue>
     private static bool Contient(string texte, string recherche) =>
         texte.Contains(recherche, StringComparison.OrdinalIgnoreCase);
 
-    // ==================================================================
     //  Parcours interactifs
-    // ==================================================================
 
-    /// <summary>
-    /// Diagramme « Rechercher un patient » : demande un critère, affiche les résultats et laisse choisir.
-    /// Réutilisé par la prise de rendez-vous et la consultation du dossier médical.
-    /// Retourne null si aucun patient n'est trouvé ou si l'utilisateur annule.
-    /// </summary>
+    // Diagramme « Rechercher un patient » : demande un critère, affiche les résultats et laisse choisir
+    // Réutilisé par la prise de rendez-vous et la consultation du dossier médical
+    // Retourne null si aucun patient n'est trouvé ou si l'utilisateur annule
+
     public Patient? RechercherEtChoisir()
     {
         Patient? choisi = null;
@@ -181,14 +173,14 @@ public class PatientControleur : ControleurBase<PatientVue>
         return choisi;
     }
 
-    /// <summary>Recherche simple suivie de l'affichage de la liste (entrée du menu du médecin).</summary>
+    // Recherche simple suivie de l'affichage de la liste (entrée du menu du médecin)
     public void RechercherEtAfficher() => Executer(() => Vue.AfficherListe(Rechercher(Vue.SaisirCritere())));
 
     public void Menu()
     {
         while (true)
         {
-            int choix = Vue.ChoisirMenu("GESTION DES PATIENTS", new[]
+            int choix = Vue.ChoisirMenu("Gestion des patients", new[]
             {
                 "Enregistrer un patient", "Rechercher un patient", "Consulter la fiche d'un patient",
                 "Modifier un patient", "Archiver un patient", "Supprimer un patient"

@@ -9,16 +9,14 @@ using Microsoft.OpenApi.Models;
 
 namespace GestionHospitaliere.Api;
 
-/// <summary>
-/// API REST ASP.NET Core (minimal APIs) du système de gestion hospitalière.
-/// </summary>
+// API REST ASP.NET Core du système de gestion hospitalière.
 public static class ApiServeur
 {
     private static readonly SemaphoreSlim Verrou = new(1, 1);
     internal static BaseDeDonnees Bd = null!;
     internal static readonly JetonsApi Jetons = new();
 
-    /// <summary>Erreur d'authentification de l'API : réponse 401.</summary>
+    // Erreur d'authentification de l'API : réponse 401
     private sealed class NonAuthentifieException : Exception
     {
         public NonAuthentifieException(string message) : base(message) { }
@@ -38,7 +36,7 @@ public static class ApiServeur
             o.SerializerOptions.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
         });
 
-        // Configuration Swagger
+        // Configuration Swagger pour tester les apis
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen(options =>
         {
@@ -78,7 +76,7 @@ public static class ApiServeur
 
         // Adresse par défaut
         if (builder.Configuration["urls"] == null)
-            builder.WebHost.UseUrls("http://localhost:5080");
+            builder.WebHost.UseUrls("http://localhost:5000");
 
         WebApplication app = builder.Build();
 
@@ -100,9 +98,8 @@ public static class ApiServeur
         app.Run();
     }
 
-    // ------------------------------------------------------------------
     // Exécution d'une requête
-    // ------------------------------------------------------------------
+
 
     internal static async Task<IResult> Agir(
         HttpContext http,
@@ -150,7 +147,7 @@ public static class ApiServeur
         }
     }
 
-    /// <summary>Authentifie l'utilisateur via le jeton Bearer.</summary>
+    ///Authentifie l'utilisateur via le jeton Bearer
     private static Utilisateur Authentifier(HttpContext http)
     {
         Guid? id = Jetons.Valider(JetonDe(http));
@@ -181,7 +178,7 @@ public static class ApiServeur
     private static IResult Erreur(int statut, string type, string message) =>
         Results.Json(new { erreur = type, message, statut }, statusCode: statut);
 
-    /// <summary>Correspondance entre les exceptions et les codes HTTP.</summary>
+    ///Correspondance entre les exceptions et les codes HTTP
     private static int CodeHttp(HopitalException ex) => ex switch
     {
         ValidationException => StatusCodes.Status400BadRequest,

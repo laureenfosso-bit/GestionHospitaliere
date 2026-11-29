@@ -1,23 +1,21 @@
 namespace GestionHospitaliere.Data;
 
-/// <summary>
-/// Contrat commun à tous les dépôts, quel que soit le type d'élément stocké.
-/// Il permet à BaseDeDonnees de piloter plusieurs dépôts à la fois (opérations multi-fichiers, RG-TRA-08).
-/// </summary>
+// Contrat commun à tous les dépôts, quel que soit le type d'élément stocké.
+// Il permet à BaseDeDonnees de piloter plusieurs dépôts à la fois (opérations multi-fichiers, RG-TRA-08)
 public interface IDepot
 {
-    /// <summary>Nom du fichier JSON associé (par exemple « patients.json »).</summary>
+    // Nom du fichier JSON associé (par exemple « patients.json »)
     string NomFichier { get; }
 
-    /// <summary>Lit le fichier JSON et remplit la liste en mémoire.</summary>
+    // Lit le fichier JSON et remplit la liste en mémoire
     void Charger();
 
-    /// <summary>Écrit la liste en mémoire dans le fichier JSON, de façon sécurisée (RG-TRA-03).</summary>
+    // Écrit la liste en mémoire dans le fichier JSON, de façon sécurisée (RG-TRA-03)
     void Sauvegarder();
 
-    /// <summary>Copie sérialisée de l'état actuel de la liste, utilisée comme copie de sécurité.</summary>
+    // Copie sérialisée de l'état actuel de la liste, utilisée comme copie de sécurité
     string Instantane();
 
-    /// <summary>Remplace le contenu de la liste par une copie de sécurité (retour arrière en mémoire).</summary>
+    // Remplace le contenu de la liste par une copie de sécurité (retour arrière en mémoire)
     void Restaurer(string instantane);
 }
