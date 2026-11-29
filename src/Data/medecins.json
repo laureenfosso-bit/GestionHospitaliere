@@ -1,0 +1,24 @@
+[
+  {
+    "id": "970de847-c09c-4c9f-9383-4348bb16981d",
+    "dateCreation": "2026-11-29T12:23:35.3372885Z",
+    "dateModification": "2026-11-29T12:23:35.3372895Z",
+    "utilisateurId": "4055ba3d-86e3-4c82-a0fa-12915ceebe4e",
+    "specialite": "Chirugien",
+    "matricule": "Chi237",
+    "heureDebut": "07:30:00",
+    "heureFin": "17:30:00",
+    "dureeCreneauMinutes": 600
+  },
+  {
+    "id": "423d7d9b-a345-40ac-9b31-557cabe98aa6",
+    "dateCreation": "2026-11-29T12:28:21.1059773Z",
+    "dateModification": "2026-11-29T12:28:21.1059774Z",
+    "utilisateurId": "5e6e50c4-314d-41a4-a0c3-672c4e58a272",
+    "specialite": "chirugien",
+    "matricule": "chi235",
+    "heureDebut": "07:30:00",
+    "heureFin": "17:30:00",
+    "dureeCreneauMinutes": 600
+  }
+]

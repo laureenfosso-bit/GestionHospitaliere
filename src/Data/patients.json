@@ -1,0 +1,19 @@
+[
+  {
+    "id": "d79361f6-916d-4b54-aaa4-36ab68141f5c",
+    "dateCreation": "2026-11-29T12:33:27.1412884Z",
+    "dateModification": "2026-11-29T12:33:27.1412888Z",
+    "numeroDossier": "PAT-2026-0001",
+    "nom": "Takoudjou",
+    "prenom": "idriss",
+    "dateNaissance": "2000-01-20T00:00:00Z",
+    "sexe": "Masculin",
+    "telephone": "687875330",
+    "adresse": "Douala-Makepe",
+    "groupeSanguin": "APositif",
+    "allergies": [],
+    "personneAPrevenirNom": null,
+    "personneAPrevenirTelephone": null,
+    "estArchive": false
+  }
+]
