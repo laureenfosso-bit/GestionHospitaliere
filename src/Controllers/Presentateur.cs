@@ -3,10 +3,10 @@ using GestionHospitaliere.Models;
 
 namespace GestionHospitaliere.Controllers;
 
-/// <summary>
-/// Assemble les données à afficher (noms du patient et du médecin, détail des lignes d'ordonnance)
-/// à partir des identifiants stockés. Les vues reçoivent ainsi des données prêtes à l'emploi.
-/// </summary>
+
+// Assemble les données à afficher (noms du patient et du médecin, détail des lignes d'ordonnance)
+// à partir des identifiants stockés. Les vues reçoivent ainsi des données prêtes à l'emploi
+
 public static class Presentateur
 {
     public static string NomPatient(BaseDeDonnees bd, Guid patientId) =>

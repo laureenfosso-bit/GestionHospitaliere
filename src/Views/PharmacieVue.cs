@@ -3,12 +3,12 @@ using GestionHospitaliere.Models;
 
 namespace GestionHospitaliere.Views;
 
-/// <summary>Écrans du module Pharmacie : stock, alertes, saisies de médicaments, ordonnances à délivrer.</summary>
+// Écrans du module Pharmacie : stock, alertes, saisies de médicaments, ordonnances à délivrer
 public class PharmacieVue : VueBase
 {
     public void AfficherMedicaments(IList<Medicament> medicaments)
     {
-        Ecran.Titre("MÉDICAMENTS ET STOCK");
+        Ecran.Titre("Medicaments et stocks");
         if (medicaments.Count == 0) { Ecran.Info("Aucun médicament enregistré."); return; }
         foreach (Medicament m in medicaments) Ecran.Ligne("  " + Formater(m));
     }
@@ -20,10 +20,10 @@ public class PharmacieVue : VueBase
         $"{m.Code} - {m.Nom} {m.Dosage} ({m.Forme}) - stock {m.QuantiteStock} (seuil {m.SeuilAlerte}) - " +
         $"péremption {Ecran.Date(m.DatePeremption)}{(m.EstActif ? "" : " [inactif]")}";
 
-    /// <summary>Saisie d'un nouveau médicament et de son stock initial (enregistré comme une première entrée).</summary>
+    // Saisie d'un nouveau médicament et de son stock initial (enregistré comme une première entrée)
     public (DonneesMedicament Donnees, int StockInitial) SaisirMedicament()
     {
-        Ecran.Titre("AJOUTER UN MÉDICAMENT");
+        Ecran.Titre("Ajouter un medicament");
         string code = Ecran.LireTexte("Code (unique)");
         string nom = Ecran.LireTexte("Nom");
         string forme = Ecran.LireTexte("Forme (comprimé, sirop...)");
@@ -40,12 +40,12 @@ public class PharmacieVue : VueBase
 
     public void AfficherAlertes(IList<AlerteStock> alertes)
     {
-        Ecran.Titre("ALERTES DE LA PHARMACIE");
+        Ecran.Titre("Alerte de la pharmacie");
         if (alertes.Count == 0) { Ecran.Info("Aucune alerte."); return; }
         foreach (AlerteStock a in alertes) Ecran.Alerte(DecrireAlerte(a));
     }
 
-    /// <summary>Texte d'une alerte : stock faible, périmé, péremption proche (RG-PHA-06).</summary>
+    // Texte d'une alerte : stock faible, périmé, péremption proche (RG-PHA-06)
     public static string DecrireAlerte(AlerteStock a)
     {
         var motifs = new List<string>();
@@ -55,10 +55,8 @@ public class PharmacieVue : VueBase
         return $"{a.Medicament.Code} - {a.Medicament.Nom} : {string.Join(", ", motifs)}";
     }
 
-    // ------------------------------------------------------------------
     //  Ordonnances
-    // ------------------------------------------------------------------
-
+  
     public OrdonnanceAffichage? ChoisirOrdonnance(IList<OrdonnanceAffichage> ordonnances) =>
         Ecran.ChoisirDansListe("Ordonnances à délivrer", ordonnances, ConsultationVue.FormaterOrdonnance);
 

@@ -3,13 +3,11 @@ using GestionHospitaliere.Models;
 
 namespace GestionHospitaliere.Views;
 
-/// <summary>Écrans du module Patients : saisie, recherche, liste et fiche.</summary>
+// Écrans du module Patients : saisie, recherche, liste et fiche
 public class PatientVue : VueBase
 {
-    /// <summary>
-    /// Saisie des informations d'un patient. Pour une modification, un champ laissé vide
-    /// conserve la valeur actuelle du patient.
-    /// </summary>
+    // Saisie des informations d'un patient. Pour une modification, un champ laissé vide
+    // conserve la valeur actuelle du patient 
     public DonneesPatient SaisirPatient(Patient? existant = null)
     {
         Ecran.Titre(existant == null ? "ENREGISTRER UN PATIENT" : $"MODIFIER LE PATIENT {existant.NumeroDossier}");
@@ -45,7 +43,7 @@ public class PatientVue : VueBase
         return new DonneesPatient(nom, prenom, dateNaissance, sexe, telephone, adresse, groupe, allergies, contactNom, contactTel);
     }
 
-    /// <summary>Texte obligatoire ; en modification, une saisie vide reprend la valeur actuelle.</summary>
+    // Texte obligatoire ; en modification, une saisie vide reprend la valeur actuelle
     private static string Demander(string libelle, string? courant)
     {
         if (courant == null) return Ecran.LireTexte(libelle);
@@ -53,7 +51,7 @@ public class PatientVue : VueBase
         return saisie.Length == 0 ? courant : saisie;
     }
 
-    /// <summary>Texte facultatif en modification : retourne null si la saisie est vide (valeur conservée).</summary>
+    // Texte facultatif en modification : retourne null si la saisie est vide (valeur conservée)
     private static string? Garder(string libelle, string? courant)
     {
         string saisie = Ecran.LireTexte($"{libelle} [{courant ?? "-"}]");
