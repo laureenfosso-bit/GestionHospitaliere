@@ -1,9 +1,7 @@
 namespace GestionHospitaliere.Views;
 
-/// <summary>
-/// Socle commun des vues : messages standards (succès, erreur, information, alerte) et menus.
-/// Une vue n'applique aucune règle métier : elle affiche et récupère des saisies.
-/// </summary>
+// Socle commun des vues : messages standards (succès, erreur, information, alerte) et menus.
+// Une vue n'applique aucune règle métier : elle affiche et récupère des saisies
 public abstract class VueBase
 {
     public void AfficherSucces(string message) => Ecran.Succes(message);
@@ -11,7 +9,7 @@ public abstract class VueBase
     public void AfficherInfo(string message) => Ecran.Info(message);
     public void AfficherAlerte(string message) => Ecran.Alerte(message);
 
-    /// <summary>Affiche un menu et retourne le choix (0 = retour).</summary>
+    // Affiche un menu et retourne le choix (0 = retour)
     public int ChoisirMenu(string titre, IList<string> options, string libelleRetour = "Retour") =>
         Ecran.Menu(titre, options, libelleRetour);
 

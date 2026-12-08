@@ -2,17 +2,15 @@ using System.Security.Cryptography;
 
 namespace GestionHospitaliere.Models;
 
-/// <summary>
-/// Toute personne autorisée à se connecter à l'application (module Authentification).
-/// Le mot de passe n'est jamais conservé en clair : on stocke une empreinte
-/// (PBKDF2 / SHA-256) accompagnée d'un sel aléatoire (RG-AUT-08).
-/// </summary>
+// Toute personne autorisée à se connecter à l'application (module Authentification).
+// Le mot de passe n'est jamais conservé en clair : on stocke une empreinte
+// (PBKDF2 / SHA-256) accompagnée d'un sel aléatoire (RG-AUT-08)
 public class Utilisateur : Entite
 {
-    /// <summary>Nombre d'échecs de connexion consécutifs qui déclenche le verrouillage (RG-AUT-13).</summary>
+    // Nombre d'échecs de connexion consécutifs qui déclenche le verrouillage (RG-AUT-13)
     public const int MaxEchecs = 5;
 
-    /// <summary>Durée du verrouillage du compte (RG-AUT-13).</summary>
+    // Durée du verrouillage du compte (RG-AUT-13)
     public static readonly TimeSpan DureeVerrouillage = TimeSpan.FromHours(1);
 
     private const int Iterations = 100_000;
@@ -30,14 +28,12 @@ public class Utilisateur : Entite
     public int NombreEchecsConnexion { get; set; }               // de 0 à 5
     public DateTime? VerrouilleJusqua { get; set; }              // renseignée seulement si le compte est verrouillé
 
-    /// <summary>Nom complet affiché dans les menus et les listes.</summary>
+    // Nom complet affiché dans les menus et les listes
     public string NomComplet() => $"{Prenom} {Nom}";
 
-    // ------------------------------------------------------------------
     //  Mot de passe
-    // ------------------------------------------------------------------
 
-    /// <summary>Calcule l'empreinte d'un mot de passe avec un sel donné (ou généré s'il est absent).</summary>
+    // Calcule l'empreinte d'un mot de passe avec un sel donné (ou généré s'il est absent)
     private static (string hash, string sel) CalculerEmpreinte(string motDePasse, byte[]? sel = null)
     {
         sel ??= RandomNumberGenerator.GetBytes(16);
@@ -45,14 +41,14 @@ public class Utilisateur : Entite
         return (Convert.ToBase64String(hash), Convert.ToBase64String(sel));
     }
 
-    /// <summary>Définit un nouveau mot de passe : génère un sel neuf et stocke l'empreinte.</summary>
+    // Définit un nouveau mot de passe : génère un sel neuf et stocke l'empreinte
     public void DefinirMotDePasse(string motDePasse)
     {
         (MotDePasseHash, Sel) = CalculerEmpreinte(motDePasse);
         Toucher();
     }
 
-    /// <summary>Vérifie un mot de passe saisi, en comparant les empreintes en temps constant.</summary>
+    // Vérifie un mot de passe saisi, en comparant les empreintes en temps constant
     public bool VerifierMotDePasse(string motDePasse)
     {
         if (string.IsNullOrEmpty(Sel) || string.IsNullOrEmpty(MotDePasseHash)) return false;
@@ -61,17 +57,14 @@ public class Utilisateur : Entite
             Convert.FromBase64String(hash), Convert.FromBase64String(MotDePasseHash));
     }
 
-    // ------------------------------------------------------------------
     //  Verrouillage du compte (RG-AUT-13)
-    // ------------------------------------------------------------------
 
-    /// <summary>Vrai tant que la date de fin de verrouillage n'est pas atteinte.</summary>
+    // Vrai tant que la date de fin de verrouillage n'est pas atteinte
     public bool EstVerrouille() => VerrouilleJusqua.HasValue && VerrouilleJusqua.Value > DateTime.UtcNow;
 
-    /// <summary>
-    /// Enregistre un échec de connexion. Un verrouillage échu remet d'abord le
-    /// compteur à zéro ; au cinquième échec consécutif, le compte est verrouillé une heure.
-    /// </summary>
+    // Enregistre un échec de connexion. Un verrouillage échu remet d'abord le
+    // compteur à zéro ; au cinquième échec consécutif, le compte est verrouillé une heure
+    
     public void EnregistrerEchec()
     {
         if (VerrouilleJusqua.HasValue && VerrouilleJusqua.Value <= DateTime.UtcNow)
@@ -86,7 +79,7 @@ public class Utilisateur : Entite
         Toucher();
     }
 
-    /// <summary>Remet le compteur d'échecs à zéro (connexion réussie, RG-AUT-04).</summary>
+    // Remet le compteur d'échecs à zéro (connexion réussie, RG-AUT-04)
     public void ReinitialiserEchecs()
     {
         NombreEchecsConnexion = 0;
